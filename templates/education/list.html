@@ -1,0 +1,17 @@
+{% extends 'base.html' %}{% block content %}
+<div class="max-w-5xl mx-auto p-5 py-10">
+  <h1 class="text-3xl font-bold mb-6">Maternal health education</h1>
+  {% for a in articles %}
+  <article class="soft-card p-6 mb-4">
+    <h2 class="font-bold text-xl">{{ a.title_en }}</h2>
+    {% if a.title_bn %}
+    <h3>{{ a.title_bn }}</h3>
+    {% endif %}
+    <p class="mt-3 whitespace-pre-line">{{ a.content_en }}</p>
+    <p class="mt-3 whitespace-pre-line">{{ a.content_bn }}</p>
+  </article>
+  {% empty %}
+  <p>Educational resources will be published here.</p>
+  {% endfor %}
+</div>
+{% endblock %}

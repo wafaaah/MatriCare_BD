@@ -1,0 +1,15 @@
+{% extends 'base.html' %}{% block content %}
+<div class="max-w-5xl mx-auto p-5 py-10">
+  <h1 class="text-3xl font-bold mb-6">Appointments</h1>
+  {% for a in appointments %}
+  <div class="soft-card p-5 mb-3">
+    <b>{{ a.pregnancy.patient }}</b>
+    <p>{{ a.appointment_date }} · {{ a.purpose }}</p>
+    <span class="badge badge-secondary">{{ a.get_status_display }}</span>
+    <p>{{ a.facility|default:'Facility not selected' }}</p>
+  </div>
+  {% empty %}
+  <p>No appointments to display.</p>
+  {% endfor %}
+</div>
+{% endblock %}

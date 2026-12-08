@@ -1,0 +1,14 @@
+{% extends 'base.html' %}{% block content %}
+<div class="max-w-5xl mx-auto p-5 py-10">
+  <h1 class="text-3xl font-bold mb-6">Follow-up tasks</h1>
+  {% for t in tasks %}
+  <div class="soft-card p-5 mb-3">
+    <b>{{ t.task_title }}</b>
+    <p>Patient: {{ t.patient }}</p>
+    <p>Due: {{ t.due_date|default:'Not set' }} · {{ t.get_status_display }}</p>
+  </div>
+  {% empty %}
+  <p>No follow-up tasks found.</p>
+  {% endfor %}
+</div>
+{% endblock %}

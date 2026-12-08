@@ -1,0 +1,15 @@
+{% extends 'base.html' %}{% block content %}
+<div class="max-w-5xl mx-auto p-5 py-10">
+  <h1 class="text-3xl font-bold mb-6">Postnatal care records</h1>
+  {% for record in records %}
+  <div class="soft-card p-5 mb-3">
+    <b>{{ record.pregnancy.patient }}</b>
+    <p>Delivery date: {{ record.delivery_date|default:'Not entered' }}</p>
+    <p>{{ record.maternal_followup_notes }}</p>
+    <p>{{ record.newborn_followup_notes }}</p>
+  </div>
+  {% empty %}
+  <p>No postnatal records are available.</p>
+  {% endfor %}
+</div>
+{% endblock %}

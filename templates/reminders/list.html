@@ -1,0 +1,14 @@
+{% extends 'base.html' %}{% block content %}
+<div class="max-w-5xl mx-auto p-5 py-10">
+  <h1 class="text-3xl font-bold mb-6">My reminders</h1>
+  {% for r in reminders %}
+  <div class="soft-card p-5 mb-3">
+    <b>{{ r.get_reminder_type_display }}</b>
+    <p>{{ r.message }}</p>
+    <p class="text-sm muted">{{ r.scheduled_at }}</p>
+  </div>
+  {% empty %}
+  <p>You have no reminders.</p>
+  {% endfor %}
+</div>
+{% endblock %}
