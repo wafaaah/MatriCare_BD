@@ -1,7 +1,8 @@
 from django.contrib import messages
 from django.contrib.auth.decorators import login_required
 from django.shortcuts import render, redirect, get_object_or_404
-from .models import FollowUpTask
+from .models import FollowUpTask, Referral
+from .forms import ReferralForm
 
 @login_required
 def followup_list(request):
@@ -38,3 +39,53 @@ def followup_update_status(request, task_id):
         messages.success(request, 'Follow-up task updated.')
 
     return redirect('followup_list')
+
+
+@login_required
+def referral_list(request):
+    user = request.user
+    if user.role == 'patient':
+        referrals = Referral.objects.filter(patient__user=user)
+    elif user.role in {'health_worker', 'doctor'}:
+        referrals = Referral.objects.filter(referred_by=user)
+    elif user.is_staff or user.role == 'admin':
+        referrals = Referral.objects.all()
+    else:
+        referrals = Referral.objects.none()
+
+    form = None
+    if user.role in {'health_worker', 'doctor'} or user.is_staff or user.role == 'admin':
+        form = ReferralForm(request.POST or None)
+        if request.method == 'POST' and form.is_valid():
+            referral = form.save(commit=False)
+            referral.referred_by = user
+            referral.save()
+            messages.success(request, 'Referral created.')
+            return redirect('referral_list')
+
+    referrals = referrals.select_related('patient', 'patient__user', 'facility', 'referred_by').order_by('-created_at')
+    return render(request, 'followups/referrals.html', {'referrals': referrals, 'form': form})
+
+
+@login_required
+def referral_update_status(request, referral_id):
+    if request.method != 'POST':
+        return redirect('referral_list')
+
+    referral = get_object_or_404(Referral, pk=referral_id)
+    user = request.user
+    can_update = user.is_staff or user.role == 'admin' or referral.referred_by_id == user.id
+    new_status = request.POST.get('status')
+
+    if not can_update:
+        messages.error(request, 'You cannot update this referral.')
+    elif new_status not in {'pending', 'accepted', 'completed', 'cancelled'}:
+        messages.error(request, 'Choose a valid referral status.')
+    elif referral.status in {'completed', 'cancelled'}:
+        messages.error(request, 'Completed or cancelled referrals cannot be changed.')
+    else:
+        referral.status = new_status
+        referral.save(update_fields=['status'])
+        messages.success(request, 'Referral status updated.')
+
+    return redirect('referral_list')
