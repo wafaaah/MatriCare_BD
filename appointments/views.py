@@ -19,7 +19,17 @@ def appointment_list(request):
         qs = Appointment.objects.all()
     else:
         qs = Appointment.objects.none()
-    return render(request, 'appointments/list.html', {'appointments': qs.select_related('pregnancy','facility').order_by('-appointment_date')})
+    appointments = list(qs.select_related('pregnancy', 'facility').order_by('-appointment_date'))
+    now = timezone.now()
+    for appointment in appointments:
+        appointment.can_mark_missed = (
+            appointment.status == 'confirmed'
+            and appointment.appointment_date <= now
+            and (user.is_staff or user.role == 'admin' or (
+                user.role == 'doctor' and appointment.doctor_id == user.id
+            ))
+        )
+    return render(request, 'appointments/list.html', {'appointments': appointments})
 
 @login_required
 def appointment_add(request, pregnancy_id):
@@ -56,7 +66,7 @@ def appointment_update_status(request, appointment_id):
     user = request.user
     new_status = request.POST.get('status')
 
-    if new_status not in {'confirmed', 'completed', 'cancelled'}:
+    if new_status not in {'confirmed', 'completed', 'cancelled', 'missed'}:
         messages.error(request, 'Choose a valid appointment status.')
         return redirect('appointment_list')
 
@@ -69,7 +79,14 @@ def appointment_update_status(request, appointment_id):
 
     if is_patient_owner and new_status == 'cancelled' and appointment.status == 'requested':
         appointment.status = 'cancelled'
-    elif (is_staff_member or is_assigned_doctor) and appointment.status == 'requested':
+    elif (is_staff_member or is_assigned_doctor) and appointment.status == 'requested' and new_status in {'confirmed', 'cancelled'}:
+        appointment.status = new_status
+    elif (
+        (is_staff_member or is_assigned_doctor)
+        and appointment.status == 'confirmed'
+        and new_status in {'completed', 'missed'}
+        and appointment.appointment_date <= timezone.now()
+    ):
         appointment.status = new_status
     else:
         messages.error(request, 'You cannot change this appointment status.')

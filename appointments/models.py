@@ -4,7 +4,7 @@ from pregnancies.models import PregnancyProfile
 from facilities.models import Facility
 
 class Appointment(models.Model):
-    STATUS = [('requested','Requested'),('confirmed','Confirmed'),('completed','Completed'),('cancelled','Cancelled')]
+    STATUS = [('requested','Requested'),('confirmed','Confirmed'),('completed','Completed'),('cancelled','Cancelled'),('missed','Missed')]
     pregnancy = models.ForeignKey(PregnancyProfile, on_delete=models.CASCADE, related_name='appointments')
     doctor = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.SET_NULL, null=True, blank=True, related_name='doctor_appointments')
     facility = models.ForeignKey(Facility, on_delete=models.SET_NULL, null=True, blank=True)

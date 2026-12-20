@@ -26,6 +26,16 @@
         </form>
       {% endif %}
     {% endif %}
+    {% if a.can_mark_missed %}
+      <div class="flex gap-2 mt-3">
+        <form method="post" action="{% url 'appointment_update_status' a.id %}">
+          {% csrf_token %}<button class="btn btn-primary btn-sm" name="status" value="completed">Mark attended</button>
+        </form>
+        <form method="post" action="{% url 'appointment_update_status' a.id %}">
+          {% csrf_token %}<button class="btn btn-outline btn-sm" name="status" value="missed">Mark missed</button>
+        </form>
+      </div>
+    {% endif %}
   </div>
   {% empty %}
   <p>No appointments to display.</p>
