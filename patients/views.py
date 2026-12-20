@@ -3,6 +3,7 @@ from django.contrib.auth.decorators import login_required
 from django.shortcuts import render, redirect
 from .models import PatientProfile
 from .forms import PatientProfileForm
+from facilities.models import Facility
 
 @login_required
 def profile_edit(request):
@@ -21,3 +22,23 @@ def profile_edit(request):
     else:
         form = PatientProfileForm(instance=profile)
     return render(request, 'shared/model_form.html', {'form': form, 'page_title': 'My patient profile'})
+
+
+@login_required
+def emergency_card(request):
+    if request.user.role != 'patient':
+        messages.error(request, 'The emergency card is available for patient accounts.')
+        return redirect('dashboard')
+
+    profile, _ = PatientProfile.objects.get_or_create(user=request.user)
+    pregnancies = request.user.patient_profile.pregnancies.filter(status='ongoing').order_by('-created_at')
+    facilities = Facility.objects.filter(is_active=True)
+    if profile.district:
+        facilities = facilities.filter(district__icontains=profile.district)
+    facilities = facilities.order_by('name')[:5]
+
+    return render(request, 'patients/emergency_card.html', {
+        'profile': profile,
+        'pregnancies': pregnancies,
+        'facilities': facilities,
+    })

@@ -1,8 +1,10 @@
 from django.contrib import messages
 from django.contrib.auth.decorators import login_required
 from django.shortcuts import render, redirect, get_object_or_404
+from django.utils import timezone
 from patients.models import PatientProfile
 from pregnancies.models import PregnancyProfile
+from reminders.models import Reminder
 from .models import Appointment
 from .forms import AppointmentForm
 
@@ -32,6 +34,12 @@ def appointment_add(request, pregnancy_id):
             obj = form.save(commit=False)
             obj.pregnancy = pregnancy
             obj.save()
+            Reminder.objects.create(
+                recipient=request.user,
+                reminder_type='appointment',
+                message=f'Your appointment request for {obj.appointment_date:%b %d, %Y at %I:%M %p} was submitted.',
+                scheduled_at=timezone.now(),
+            )
             messages.success(request, 'Appointment request submitted.')
             return redirect('appointment_list')
     else:
@@ -68,5 +76,11 @@ def appointment_update_status(request, appointment_id):
         return redirect('appointment_list')
 
     appointment.save(update_fields=['status'])
+    Reminder.objects.create(
+        recipient=appointment.pregnancy.patient.user,
+        reminder_type='appointment',
+        message=f'Your appointment on {appointment.appointment_date:%b %d, %Y at %I:%M %p} is now {appointment.get_status_display().lower()}.',
+        scheduled_at=timezone.now(),
+    )
     messages.success(request, 'Appointment status updated.')
     return redirect('appointment_list')

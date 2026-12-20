@@ -28,12 +28,6 @@
                 <span>▦</span> Overview
             </a>
 
-            {% if user.role == 'patient' or user.role == 'doctor' or user.role == 'admin' or user.is_staff %}
-                <a href="{% url 'appointment_list' %}" class="sidebar-link">
-                    <span>▦</span> Appointments
-                </a>
-            {% endif %}
-
             {% if user.role == 'admin' or user.is_superuser %}
                 <a href="/admin/" class="sidebar-link">
                     <span>♙</span> Administration
@@ -43,6 +37,10 @@
             {% if user.role == 'patient' %}
                 <a href="{% url 'patient_profile' %}" class="sidebar-link">
                     <span>♙</span> My profile
+                </a>
+
+                <a href="{% url 'emergency_card' %}" class="sidebar-link">
+                    <span>♡</span> Emergency card
                 </a>
 
                 <a href="{% url 'pregnancy_list' %}" class="sidebar-link">
