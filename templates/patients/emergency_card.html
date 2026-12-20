@@ -19,6 +19,14 @@
   </section>
 
   <section class="soft-card p-5 mb-5">
+    <h2 class="text-xl font-bold mb-3">Birth preparedness plan</h2>
+    <p><strong>Planned facility:</strong> {{ profile.planned_birth_facility|default:'Not recorded' }}</p>
+    <p><strong>Transport plan:</strong> {{ profile.transport_plan|default:'Not recorded' }}</p>
+    <p><strong>Birth companion:</strong> {{ profile.birth_companion|default:'Not recorded' }}</p>
+    <a href="{% url 'patient_profile' %}" class="btn btn-outline btn-sm mt-3">Update my plan</a>
+  </section>
+
+  <section class="soft-card p-5 mb-5">
     <h2 class="text-xl font-bold mb-3">Ongoing pregnancy</h2>
     {% for pregnancy in pregnancies %}
       <p>Estimated due date: {{ pregnancy.clinically_established_due_date|default:pregnancy.estimated_due_date|default:'Not recorded' }}</p>
