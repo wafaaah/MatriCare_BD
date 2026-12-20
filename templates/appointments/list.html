@@ -1,0 +1,124 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="max-w-5xl mx-auto p-5 py-10">
+  <h1 class="text-3xl font-bold mb-6">Appointments</h1>
+
+  {% for appointment in appointments %}
+    <div class="soft-card p-5 mb-3">
+      <b>{{ appointment.pregnancy.patient }}</b>
+
+      <p>
+        {{ appointment.appointment_date|date:"M j, Y, g:i A" }}
+        · {{ appointment.purpose }}
+      </p>
+
+      <span class="badge badge-secondary">
+        {{ appointment.get_status_display }}
+      </span>
+
+      <p>
+        Facility:
+        {{ appointment.facility|default:"Facility not selected" }}
+      </p>
+
+      <p>
+        Doctor:
+        {% if appointment.doctor %}
+          {{ appointment.doctor.get_full_name|default:appointment.doctor.username }}
+        {% else %}
+          Not assigned
+        {% endif %}
+      </p>
+
+      {% if appointment.status == "requested" %}
+        {% if user.is_staff or user.role == "admin" or user.role == "doctor" and appointment.doctor_id == user.id %}
+          <div class="flex gap-2 mt-3">
+            <form
+              method="post"
+              action="{% url 'appointment_update_status' appointment.id %}"
+            >
+              {% csrf_token %}
+              <button
+                class="btn btn-primary btn-sm"
+                type="submit"
+                name="status"
+                value="confirmed"
+              >
+                Confirm
+              </button>
+            </form>
+
+            <form
+              method="post"
+              action="{% url 'appointment_update_status' appointment.id %}"
+            >
+              {% csrf_token %}
+              <button
+                class="btn btn-outline btn-sm"
+                type="submit"
+                name="status"
+                value="cancelled"
+              >
+                Cancel
+              </button>
+            </form>
+          </div>
+        {% elif user.role == "patient" %}
+          <form
+            method="post"
+            action="{% url 'appointment_update_status' appointment.id %}"
+            class="mt-3"
+          >
+            {% csrf_token %}
+            <button
+              class="btn btn-outline btn-sm"
+              type="submit"
+              name="status"
+              value="cancelled"
+            >
+              Cancel request
+            </button>
+          </form>
+        {% endif %}
+      {% endif %}
+
+      {% if appointment.can_mark_missed %}
+        <div class="flex gap-2 mt-3">
+          <form
+            method="post"
+            action="{% url 'appointment_update_status' appointment.id %}"
+          >
+            {% csrf_token %}
+            <button
+              class="btn btn-primary btn-sm"
+              type="submit"
+              name="status"
+              value="completed"
+            >
+              Mark attended
+            </button>
+          </form>
+
+          <form
+            method="post"
+            action="{% url 'appointment_update_status' appointment.id %}"
+          >
+            {% csrf_token %}
+            <button
+              class="btn btn-outline btn-sm"
+              type="submit"
+              name="status"
+              value="missed"
+            >
+              Mark missed
+            </button>
+          </form>
+        </div>
+      {% endif %}
+    </div>
+  {% empty %}
+    <p>No appointments to display.</p>
+  {% endfor %}
+</div>
+{% endblock %}

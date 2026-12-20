@@ -1,0 +1,37 @@
+<h2 class="font-bold mt-4">Mother and newborn check-ins</h2>
+
+{% for checkin in record.checkins.all %}
+  <div class="border-t py-3">
+    <strong>{{ checkin.get_person_display }}</strong>
+    <span>· {{ checkin.scheduled_date }} · {{ checkin.get_status_display }}</span>
+
+    {% if checkin.notes %}
+      <p>{{ checkin.notes }}</p>
+    {% endif %}
+
+    {% if form %}
+      <div class="flex gap-2 mt-2">
+        {% for value, label in checkin.STATUS_CHOICES %}
+          <form method="post" action="{% url 'postnatal_checkin_status' checkin.id %}">
+            {% csrf_token %}
+            <button class="btn btn-outline btn-xs" name="status" value="{{ value }}">
+              {{ label }}
+            </button>
+          </form>
+        {% endfor %}
+      </div>
+    {% endif %}
+  </div>
+{% empty %}
+  <p>No follow-up check-ins recorded.</p>
+{% endfor %}
+
+{% if form %}
+  <form method="post" class="soft-card p-4 mt-4">
+    {% csrf_token %}
+    <input type="hidden" name="record_id" value="{{ record.id }}">
+    <h3 class="font-bold mb-2">Add a check-in</h3>
+    {{ form.as_p }}
+    <button class="btn btn-primary btn-sm" type="submit">Add check-in</button>
+  </form>
+{% endif %}

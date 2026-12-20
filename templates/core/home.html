@@ -1,0 +1,191 @@
+
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}MatriCare BD | Maternal Care{% endblock %}
+
+{% block content %}
+
+<!-- HERO -->
+<section class="matri-hero">
+    <div class="matri-hero-inner">
+
+        <div class="hero-content">
+            <span class="hero-label">
+                <span class="label-dot"></span>
+                Maternal Care Coordination
+            </span>
+
+            <h1>
+                Supporting every mother,
+                <span>every step.</span>
+            </h1>
+
+            <p class="hero-description">
+                A shared platform to organize pregnancy information,
+                antenatal appointments, care records, reminders and
+                community follow-ups.
+            </p>
+
+            <div class="hero-actions">
+                <a href="{% url 'register' %}" class="hero-primary-btn">
+                    Get Started <span>→</span>
+                </a>
+
+                <a href="#features" class="hero-secondary-btn">
+                    Explore Features
+                </a>
+            </div>
+
+            <div class="hero-note">
+                <span class="note-line"></span>
+                Care, connection and support throughout motherhood.
+            </div>
+        </div>
+
+        <!-- IMAGE ONLY: NO CARD BACKGROUND -->
+        <div class="hero-visual">
+            <div class="hero-image-glow"></div>
+
+            <div class="hero-image-frame">
+                <img
+                    src="{% static 'images/matricare-hero.png' %}"
+                    alt="Mother holding her baby"
+                    class="hero-image"
+                >
+            </div>
+        </div>
+
+    </div>
+</section>
+
+
+<!-- INTRODUCTION -->
+<section class="matri-intro">
+    <div class="matri-intro-inner">
+
+        <div>
+            <span class="section-eyebrow">WELCOME TO MATRICARE BD</span>
+            <h2>One connected space for maternal care.</h2>
+        </div>
+
+        <p>
+            Bringing essential pregnancy information, healthcare
+            coordination and community support together in one place.
+        </p>
+
+    </div>
+</section>
+
+
+<!-- FEATURES -->
+<section id="features" class="matri-features">
+
+    <div class="features-heading">
+        <span class="section-eyebrow">OUR SERVICES</span>
+        <h2>What MatriCare BD offers</h2>
+
+        <p>
+            Thoughtful tools designed to support mothers and
+            healthcare professionals throughout the care journey.
+        </p>
+    </div>
+
+    <div class="features-grid">
+
+        {% for icon,title,desc in features %}
+        <div class="feature-card">
+            <div class="feature-number">
+                {{ forloop.counter|stringformat:"02d" }}
+            </div>
+
+            <div class="feature-line"></div>
+
+            <h3>{{ title }}</h3>
+            <p>{{ desc }}</p>
+
+            <span class="feature-arrow">↗</span>
+        </div>
+
+        {% empty %}
+
+        <div class="feature-card">
+            <div class="feature-number">01</div>
+            <div class="feature-line"></div>
+            <h3>Pregnancy Progress</h3>
+            <p>View estimated dates and pregnancy information.</p>
+            <span class="feature-arrow">↗</span>
+        </div>
+
+        <div class="feature-card">
+            <div class="feature-number">02</div>
+            <div class="feature-line"></div>
+            <h3>ANC Appointments</h3>
+            <p>Request and track antenatal appointments.</p>
+            <span class="feature-arrow">↗</span>
+        </div>
+
+        <div class="feature-card">
+            <div class="feature-number">03</div>
+            <div class="feature-line"></div>
+            <h3>Health Records</h3>
+            <p>Keep authorized maternal care records organized.</p>
+            <span class="feature-arrow">↗</span>
+        </div>
+
+        <div class="feature-card">
+            <div class="feature-number">04</div>
+            <div class="feature-line"></div>
+            <h3>Reminders</h3>
+            <p>Organize appointments and care reminders.</p>
+            <span class="feature-arrow">↗</span>
+        </div>
+
+        <div class="feature-card">
+            <div class="feature-number">05</div>
+            <div class="feature-line"></div>
+            <h3>Community Follow-up</h3>
+            <p>Coordinate assigned community health tasks.</p>
+            <span class="feature-arrow">↗</span>
+        </div>
+
+        <div class="feature-card">
+            <div class="feature-number">06</div>
+            <div class="feature-line"></div>
+            <h3>Postnatal Care</h3>
+            <p>Organize maternal and newborn follow-up notes.</p>
+            <span class="feature-arrow">↗</span>
+        </div>
+
+        {% endfor %}
+
+    </div>
+
+    <div class="matri-disclaimer">
+        <span>ⓘ</span>
+        This platform supports care coordination and education.
+        It does not diagnose conditions or prescribe treatment.
+    </div>
+
+</section>
+
+
+<!-- BOTTOM CALL TO ACTION -->
+<section class="matri-bottom">
+
+    <div>
+        <span class="section-eyebrow">MATERNAL CARE MATTERS</span>
+        <h2>Every mother deserves connected care.</h2>
+        <p>
+            Start organizing maternal healthcare information
+            with MatriCare BD.
+        </p>
+    </div>
+
+    <a href="{% url 'register' %}" class="hero-primary-btn">
+        Join MatriCare BD <span>→</span>
+    </a>
+
+</section>
+
+{% endblock %}

@@ -1,0 +1,85 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="max-w-5xl mx-auto p-5 py-10">
+  <h1 class="text-3xl font-bold mb-6">Follow-up tasks</h1>
+
+  {% for task in tasks %}
+    <div class="soft-card p-5 mb-3">
+      <b>{{ task.task_title }}</b>
+      <p>Patient: {{ task.patient }}</p>
+      <p>
+        Due: {{ task.due_date|default:"Not set" }}
+        · {{ task.get_status_display }}
+      </p>
+      <!-- Add below the task due date and status paragraph: -->
+
+      {% if t.due_date and t.due_date < today and t.status != "completed" and t.status != "cancelled" %}
+        <span class="badge badge-error">Overdue</span>
+      {% endif %}
+
+      {% if user.is_staff or user.role == "health_worker" and task.assigned_worker_id == user.id %}
+        {% if task.status != "completed" and task.status != "cancelled" %}
+        <!-- templates/followups/list.html -->
+<!-- Add below the Follow-up tasks heading: -->
+
+        <div class="soft-card p-4 mb-5 flex flex-wrap items-center gap-3">
+        <span class="font-semibold">Overdue: {{ overdue_count }}</span>
+
+        <a
+            class="btn btn-sm {% if task_filter == 'all' %}btn-primary{% else %}btn-outline{% endif %}"
+            href="{% url 'followup_list' %}"
+        >
+            All tasks
+        </a>
+
+        <a
+            class="btn btn-sm {% if task_filter == 'overdue' %}btn-primary{% else %}btn-outline{% endif %}"
+            href="?filter=overdue"
+        >
+            Overdue
+        </a>
+
+        <a
+            class="btn btn-sm {% if task_filter == 'upcoming' %}btn-primary{% else %}btn-outline{% endif %}"
+            href="?filter=upcoming"
+        >
+            Upcoming
+        </a>
+        </div>  
+        
+        <form
+            method="post"
+            action="{% url 'followup_update_status' task.id %}"
+            class="flex gap-2 mt-3"
+          >
+            {% csrf_token %}
+
+            {% if task.status == "open" %}
+              <button
+                class="btn btn-outline btn-sm"
+                type="submit"
+                name="status"
+                value="in_progress"
+              >
+                Start task
+              </button>
+            {% endif %}
+
+            <button
+              class="btn btn-primary btn-sm"
+              type="submit"
+              name="status"
+              value="completed"
+            >
+              Mark completed
+            </button>
+          </form>
+        {% endif %}
+      {% endif %}
+    </div>
+  {% empty %}
+    <p>No follow-up tasks found.</p>
+  {% endfor %}
+</div>
+{% endblock %}

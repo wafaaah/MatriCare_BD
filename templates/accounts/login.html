@@ -1,0 +1,4 @@
+{% extends 'base.html' %}{% block title %}Login | MatriCare BD{% endblock %}
+{% block content %}<div class="min-h-screen flex items-center justify-center p-5"><div class="soft-card w-full max-w-md p-8"><div class="text-center mb-6"><div class="text-5xl">🌸</div><h1 class="text-3xl font-bold mt-3">Welcome back</h1><p>Login to your MatriCare BD account.</p></div>
+{% if form.errors %}<div class="alert alert-error mb-4">Please check your username and password.</div>{% endif %}
+<form method="post">{% csrf_token %}<label class="label">Username</label><input name="username" class="input input-bordered w-full mb-4" required><label class="label">Password</label><input type="password" name="password" class="input input-bordered w-full mb-6" required><button class="btn btn-primary w-full">Login</button></form><p class="text-center mt-5">New here? <a class="link" href="{% url 'register' %}">Create a patient account</a></p></div></div>{% endblock %}

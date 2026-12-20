@@ -1,0 +1,64 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="max-w-5xl mx-auto p-5 py-10">
+  <h1 class="text-3xl font-bold mb-6">Find maternity healthcare</h1>
+
+  <form method="get" class="soft-card p-4 mb-6 grid gap-3 sm:grid-cols-3">
+    <label>
+      <span class="label-text">District</span>
+      <input
+        class="input input-bordered w-full"
+        type="text"
+        name="district"
+        value="{{ district }}"
+        placeholder="Example: Dhaka"
+      >
+    </label>
+
+    <label>
+      <span class="label-text">Facility type</span>
+      <select class="select select-bordered w-full" name="type">
+        <option value="">All facility types</option>
+        {% for value, label in facility_types %}
+          <option value="{{ value }}" {% if selected_type == value %}selected{% endif %}>
+            {{ label }}
+          </option>
+        {% endfor %}
+      </select>
+    </label>
+
+    <div class="flex items-end gap-2">
+      <button class="btn btn-primary" type="submit">Search</button>
+      <a class="btn btn-ghost" href="{% url 'facility_list' %}">Clear</a>
+    </div>
+  </form>
+
+  {% for facility in facilities %}
+    <article class="soft-card p-5 mb-3">
+      <h2 class="font-bold text-lg">{{ facility.name }}</h2>
+      <p>{{ facility.get_facility_type_display }} · {{ facility.district }}</p>
+      <p>{{ facility.address }}</p>
+
+      {% if facility.phone %}
+        <p><a class="link link-primary" href="tel:{{ facility.phone }}">
+          Call {{ facility.phone }}
+        </a></p>
+      {% endif %}
+
+      {% if facility.latitude and facility.longitude %}
+        <p>
+          <a
+            class="link link-primary"
+            target="_blank"
+            rel="noopener"
+            href="https://www.google.com/maps/search/?api=1&query={{ facility.latitude }},{{ facility.longitude }}"
+          >Open in Maps</a>
+        </p>
+      {% endif %}
+    </article>
+  {% empty %}
+    <p>No matching facilities found. Try another district or facility type.</p>
+  {% endfor %}
+</div>
+{% endblock %}

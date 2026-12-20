@@ -1,0 +1,7 @@
+{
+  "name": "matricare-bd",
+  "private": true,
+  "scripts": {
+    "dev": "echo Tailwind/daisyUI CDN is used for the beginner development setup"
+  }
+}
