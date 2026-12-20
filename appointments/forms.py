@@ -3,6 +3,7 @@ from django.utils import timezone
 
 from accounts.models import User
 from facilities.models import Facility
+from .availability import slot_is_available
 from .models import Appointment
 
 
@@ -29,22 +30,27 @@ class AppointmentForm(forms.ModelForm):
         self.fields["facility"].queryset = Facility.objects.filter(
             is_active=True
         ).order_by("district", "name")
-        self.fields["facility"].required = False
-        self.fields["facility"].empty_label = "Choose a facility (optional)"
-
         self.fields["doctor"].queryset = User.objects.filter(
             role="doctor",
             is_active=True,
         ).order_by("last_name", "first_name", "username")
-        self.fields["doctor"].required = False
-        self.fields["doctor"].empty_label = "Choose a doctor (optional)"
 
-    def clean_appointment_date(self):
-        appointment_date = self.cleaned_data["appointment_date"]
+    def clean(self):
+        cleaned_data = super().clean()
+        appointment_date = cleaned_data.get("appointment_date")
+        doctor = cleaned_data.get("doctor")
+        facility = cleaned_data.get("facility")
 
-        if appointment_date <= timezone.now():
-            raise forms.ValidationError(
-                "Choose a future appointment date and time."
+        if appointment_date and appointment_date <= timezone.now():
+            self.add_error(
+                "appointment_date",
+                "Choose a future appointment date and time.",
             )
+        elif appointment_date and doctor and facility:
+            if not slot_is_available(doctor, facility, appointment_date):
+                self.add_error(
+                    "appointment_date",
+                    "That doctor is not available at this facility and time.",
+                )
 
-        return appointment_date
+        return cleaned_data
