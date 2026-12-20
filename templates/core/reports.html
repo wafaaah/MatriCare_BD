@@ -1,0 +1,32 @@
+{% extends 'base.html' %}
+{% load i18n %}
+{% block content %}
+<div class="max-w-5xl mx-auto p-5 py-10">
+  <h1 class="text-3xl font-bold mb-6">{% trans "Maternal care service report" %}</h1>
+  <p class="mb-5">{% trans "Aggregate counts only. No patient names or individual records are shown." %}</p>
+
+  <div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-3 mb-8">
+    <div class="soft-card p-5"><b>{% trans "Registered patients" %}</b><p class="text-3xl">{{ report.patients }}</p></div>
+    <div class="soft-card p-5"><b>{% trans "Ongoing pregnancies" %}</b><p class="text-3xl">{{ report.ongoing_pregnancies }}</p></div>
+    <div class="soft-card p-5"><b>{% trans "Overdue follow-ups" %}</b><p class="text-3xl">{{ report.overdue_followups }}</p></div>
+    <div class="soft-card p-5"><b>{% trans "Missed appointments" %}</b><p class="text-3xl">{{ report.missed_appointments }}</p></div>
+    <div class="soft-card p-5"><b>{% trans "Pending referrals" %}</b><p class="text-3xl">{{ report.pending_referrals }}</p></div>
+  </div>
+
+  <section class="soft-card p-5">
+    <h2 class="text-xl font-bold mb-4">{% trans "Patients by district" %}</h2>
+    <div class="overflow-x-auto">
+      <table class="table">
+        <thead><tr><th>{% trans "District" %}</th><th>{% trans "Patient count" %}</th></tr></thead>
+        <tbody>
+          {% for row in report.district_rows %}
+            <tr><td>{{ row.district }}</td><td>{{ row.patient_count }}</td></tr>
+          {% empty %}
+            <tr><td colspan="2">{% trans "No district data recorded." %}</td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </section>
+</div>
+{% endblock %}

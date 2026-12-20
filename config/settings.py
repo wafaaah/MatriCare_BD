@@ -44,6 +44,7 @@ AUTH_PASSWORD_VALIDATORS = [
 ]
 LANGUAGE_CODE = 'en'
 LANGUAGES = [('en', 'English'), ('bn', 'বাংলা')]
+LOCALE_PATHS = [BASE_DIR / 'locale']
 TIME_ZONE = 'Asia/Dhaka'
 USE_I18N = True
 USE_TZ = True

@@ -1,11 +1,20 @@
 {% extends 'base.html' %}{% block content %}
 <div class="max-w-5xl mx-auto p-5 py-10">
   <h1 class="text-3xl font-bold mb-6">Follow-up tasks</h1>
+  <div class="soft-card p-4 mb-5 flex flex-wrap items-center gap-3">
+    <span class="font-semibold">Overdue: {{ overdue_count }}</span>
+    <a class="btn btn-sm {% if task_filter == 'all' %}btn-primary{% else %}btn-outline{% endif %}" href="{% url 'followup_list' %}">All tasks</a>
+    <a class="btn btn-sm {% if task_filter == 'overdue' %}btn-primary{% else %}btn-outline{% endif %}" href="?filter=overdue">Overdue</a>
+    <a class="btn btn-sm {% if task_filter == 'upcoming' %}btn-primary{% else %}btn-outline{% endif %}" href="?filter=upcoming">Upcoming</a>
+  </div>
   {% for t in tasks %}
   <div class="soft-card p-5 mb-3">
     <b>{{ t.task_title }}</b>
     <p>Patient: {{ t.patient }}</p>
     <p>Due: {{ t.due_date|default:'Not set' }} · {{ t.get_status_display }}</p>
+    {% if t.due_date and t.due_date < today and t.status != 'completed' and t.status != 'cancelled' %}
+      <span class="badge badge-error">Overdue</span>
+    {% endif %}
     {% if user.is_staff or user.role == 'health_worker' and t.assigned_worker_id == user.id %}
       {% if t.status != 'completed' and t.status != 'cancelled' %}
         <form method="post" action="{% url 'followup_update_status' t.id %}" class="flex gap-2 mt-3">

@@ -1,15 +1,43 @@
-{% extends 'base.html' %}{% block content %}
+{% extends 'base.html' %}{% load i18n %}{% block content %}
 <div class="max-w-5xl mx-auto p-5 py-10">
-  <h1 class="text-3xl font-bold mb-6">Postnatal care records</h1>
+  <h1 class="text-3xl font-bold mb-6">{% trans "Postnatal care records" %}</h1>
   {% for record in records %}
   <div class="soft-card p-5 mb-3">
     <b>{{ record.pregnancy.patient }}</b>
     <p>Delivery date: {{ record.delivery_date|default:'Not entered' }}</p>
     <p>{{ record.maternal_followup_notes }}</p>
     <p>{{ record.newborn_followup_notes }}</p>
+    <h2 class="font-bold mt-4">{% trans "Mother and newborn check-ins" %}</h2>
+    {% for checkin in record.checkins.all %}
+      <div class="border-t py-3">
+        <strong>{{ checkin.get_person_display }}</strong>
+        <span>· {{ checkin.scheduled_date }} · {{ checkin.get_status_display }}</span>
+        {% if checkin.notes %}<p>{{ checkin.notes }}</p>{% endif %}
+        {% if user.is_staff or user.role == 'admin' or user.role == 'doctor' or user.role == 'health_worker' %}
+          <div class="flex gap-2 mt-2">
+            {% for value, label in checkin.STATUS_CHOICES %}
+              <form method="post" action="{% url 'postnatal_checkin_status' checkin.id %}">
+                {% csrf_token %}<button class="btn btn-outline btn-xs" name="status" value="{{ value }}">{{ label }}</button>
+              </form>
+            {% endfor %}
+          </div>
+        {% endif %}
+      </div>
+    {% empty %}
+      <p>{% trans "No follow-up check-ins recorded." %}</p>
+    {% endfor %}
+    {% if form %}
+      <form method="post" class="soft-card p-4 mt-4">
+        {% csrf_token %}
+        <input type="hidden" name="record_id" value="{{ record.id }}">
+        <h3 class="font-bold mb-2">{% trans "Add a check-in" %}</h3>
+        {{ form.as_p }}
+        <button class="btn btn-primary btn-sm" type="submit">{% trans "Add check-in" %}</button>
+      </form>
+    {% endif %}
   </div>
   {% empty %}
-  <p>No postnatal records are available.</p>
+  <p>{% trans "No postnatal records are available." %}</p>
   {% endfor %}
 </div>
 {% endblock %}

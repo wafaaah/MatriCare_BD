@@ -1,0 +1,104 @@
+msgid ""
+msgstr ""
+"Content-Type: text/plain; charset=UTF-8\n"
+"Language: bn\n"
+"Plural-Forms: nplurals=2; plural=(n != 1);\n"
+
+msgid "Facilities"
+msgstr "স্বাস্থ্যসেবা কেন্দ্র"
+
+msgid "Education"
+msgstr "স্বাস্থ্য শিক্ষা"
+
+msgid "Appointments"
+msgstr "অ্যাপয়েন্টমেন্ট"
+
+msgid "Dashboard"
+msgstr "ড্যাশবোর্ড"
+
+msgid "Logout"
+msgstr "লগ আউট"
+
+msgid "Login"
+msgstr "লগ ইন"
+
+msgid "Register"
+msgstr "নিবন্ধন"
+
+msgid "Overview"
+msgstr "সারসংক্ষেপ"
+
+msgid "Administration"
+msgstr "প্রশাসন"
+
+msgid "Service reports"
+msgstr "সেবা প্রতিবেদন"
+
+msgid "My profile"
+msgstr "আমার প্রোফাইল"
+
+msgid "Emergency card"
+msgstr "জরুরি তথ্য কার্ড"
+
+msgid "My pregnancies"
+msgstr "আমার গর্ভাবস্থা"
+
+msgid "Reminders"
+msgstr "স্মরণবার্তা"
+
+msgid "Follow-ups"
+msgstr "ফলো-আপ"
+
+msgid "Referrals"
+msgstr "রেফারেল"
+
+msgid "My referrals"
+msgstr "আমার রেফারেল"
+
+msgid "Postnatal care records"
+msgstr "প্রসব-পরবর্তী সেবার রেকর্ড"
+
+msgid "Mother and newborn check-ins"
+msgstr "মা ও নবজাতকের ফলো-আপ"
+
+msgid "No follow-up check-ins recorded."
+msgstr "কোনো ফলো-আপ রেকর্ড করা হয়নি।"
+
+msgid "Add a check-in"
+msgstr "ফলো-আপ যোগ করুন"
+
+msgid "No postnatal records are available."
+msgstr "কোনো প্রসব-পরবর্তী রেকর্ড নেই।"
+
+msgid "Maternal care service report"
+msgstr "মাতৃসেবা প্রতিবেদন"
+
+msgid "Aggregate counts only. No patient names or individual records are shown."
+msgstr "শুধু সমষ্টিগত সংখ্যা দেখানো হয়েছে। রোগীর নাম বা ব্যক্তিগত রেকর্ড দেখানো হয় না।"
+
+msgid "Registered patients"
+msgstr "নিবন্ধিত রোগী"
+
+msgid "Ongoing pregnancies"
+msgstr "চলমান গর্ভাবস্থা"
+
+msgid "Overdue follow-ups"
+msgstr "সময় পেরিয়ে যাওয়া ফলো-আপ"
+
+msgid "Missed appointments"
+msgstr "অনুপস্থিত অ্যাপয়েন্টমেন্ট"
+
+msgid "Pending referrals"
+msgstr "অমীমাংসিত রেফারেল"
+
+msgid "Patients by district"
+msgstr "জেলা অনুযায়ী রোগী"
+
+msgid "District"
+msgstr "জেলা"
+
+msgid "Patient count"
+msgstr "রোগীর সংখ্যা"
+
+msgid "No district data recorded."
+msgstr "জেলার কোনো তথ্য নেই।"

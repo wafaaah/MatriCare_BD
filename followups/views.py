@@ -1,6 +1,7 @@
 from django.contrib import messages
 from django.contrib.auth.decorators import login_required
 from django.shortcuts import render, redirect, get_object_or_404
+from django.utils import timezone
 from .models import FollowUpTask, Referral
 from .forms import ReferralForm
 
@@ -14,7 +15,28 @@ def followup_list(request):
         tasks = FollowUpTask.objects.all()
     else:
         tasks = FollowUpTask.objects.none()
-    return render(request, 'followups/list.html', {'tasks': tasks.select_related('patient','assigned_worker')})
+    tasks = tasks.select_related('patient', 'assigned_worker')
+    today = timezone.localdate()
+    active_tasks = tasks.exclude(status__in=['completed', 'cancelled'])
+    overdue_count = active_tasks.filter(due_date__lt=today).count()
+    task_filter = request.GET.get('filter', 'all')
+
+    if task_filter == 'overdue':
+        tasks = tasks.filter(due_date__lt=today).exclude(
+            status__in=['completed', 'cancelled']
+        )
+    elif task_filter == 'upcoming':
+        tasks = tasks.filter(due_date__gte=today).exclude(
+            status__in=['completed', 'cancelled']
+        )
+
+    tasks = tasks.order_by('due_date', 'created_at')
+    return render(request, 'followups/list.html', {
+        'tasks': tasks,
+        'today': today,
+        'task_filter': task_filter,
+        'overdue_count': overdue_count,
+    })
 
 
 @login_required

@@ -1,5 +1,6 @@
 {% extends 'base.html' %}
 {% load static %}
+{% load i18n %}
 
 {% block title %}Dashboard | MatriCare BD{% endblock %}
 {% block body_class %}dashboard-page{% endblock %}
@@ -22,37 +23,49 @@
 
         <div class="sidebar-heading">WORKSPACE</div>
 
+        <form action="{% url 'set_language' %}" method="post" class="px-4 py-3">
+            {% csrf_token %}
+            <input type="hidden" name="next" value="{{ request.get_full_path }}">
+            <select name="language" class="select select-bordered select-sm w-full" onchange="this.form.submit()" aria-label="Select language">
+                <option value="en" {% if request.LANGUAGE_CODE == 'en' %}selected{% endif %}>English</option>
+                <option value="bn" {% if request.LANGUAGE_CODE == 'bn' %}selected{% endif %}>বাংলা</option>
+            </select>
+        </form>
+
         <nav class="sidebar-navigation">
 
             <a href="{% url 'dashboard' %}" class="sidebar-link active">
-                <span>▦</span> Overview
+                <span>▦</span> {% trans "Overview" %}
             </a>
 
-            {% if user.role == 'admin' or user.is_superuser %}
+            {% if user.role == 'admin' or user.is_superuser or user.is_staff %}
                 <a href="/admin/" class="sidebar-link">
-                    <span>♙</span> Administration
+                    <span>♙</span> {% trans "Administration" %}
+                </a>
+                <a href="{% url 'service_reports' %}" class="sidebar-link">
+                    <span>▤</span> {% trans "Service reports" %}
                 </a>
             {% endif %}
 
             {% if user.role == 'patient' %}
                 <a href="{% url 'patient_profile' %}" class="sidebar-link">
-                    <span>♙</span> My profile
+                    <span>♙</span> {% trans "My profile" %}
                 </a>
 
                 <a href="{% url 'emergency_card' %}" class="sidebar-link">
-                    <span>♡</span> Emergency card
+                    <span>♡</span> {% trans "Emergency card" %}
                 </a>
 
                 <a href="{% url 'pregnancy_list' %}" class="sidebar-link">
-                    <span>♡</span> My pregnancies
+                    <span>♡</span> {% trans "My pregnancies" %}
                 </a>
 
                 <a href="{% url 'appointment_list' %}" class="sidebar-link">
-                    <span>▦</span> Appointments
+                    <span>▦</span> {% trans "Appointments" %}
                 </a>
 
                 <a href="{% url 'reminder_list' %}" class="sidebar-link">
-                    <span>♧</span> Reminders
+                    <span>♧</span> {% trans "Reminders" %}
                 </a>
             {% endif %}
 
@@ -68,17 +81,17 @@
 
             {% if user.role == 'health_worker' %}
                 <a href="{% url 'followup_list' %}" class="sidebar-link">
-                    <span>☷</span> Follow-ups
+                    <span>☷</span> {% trans "Follow-ups" %}
                 </a>
             {% endif %}
 
             {% if user.role == 'health_worker' or user.role == 'doctor' or user.role == 'admin' or user.is_staff %}
                 <a href="{% url 'referral_list' %}" class="sidebar-link">
-                    <span>➜</span> Referrals
+                    <span>➜</span> {% trans "Referrals" %}
                 </a>
             {% elif user.role == 'patient' %}
                 <a href="{% url 'referral_list' %}" class="sidebar-link">
-                    <span>➜</span> My referrals
+                    <span>➜</span> {% trans "My referrals" %}
                 </a>
             {% endif %}
 
@@ -105,11 +118,11 @@
             {% endif %}
 
             <a href="{% url 'facility_list' %}" class="sidebar-link">
-                <span>▥</span> Facilities
+                <span>▥</span> {% trans "Facilities" %}
             </a>
 
             <a href="{% url 'education_list' %}" class="sidebar-link">
-                <span>▤</span> Education
+                <span>▤</span> {% trans "Education" %}
             </a>
 
         </nav>

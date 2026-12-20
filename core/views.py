@@ -27,6 +27,34 @@ def home(request):
     return render(request, 'core/home.html')
 
 
+@login_required
+def service_reports(request):
+    if not (request.user.is_staff or request.user.role == 'admin'):
+        from django.contrib import messages
+        from django.shortcuts import redirect
+        messages.error(request, 'Reports are available to authorized staff only.')
+        return redirect('dashboard')
+
+    today = timezone.localdate()
+    district_rows = list(
+        PatientProfile.objects.values('district')
+        .exclude(district='')
+        .annotate(patient_count=Count('id'))
+        .order_by('-patient_count', 'district')
+    )
+    report = {
+        'patients': PatientProfile.objects.count(),
+        'ongoing_pregnancies': PregnancyProfile.objects.filter(status='ongoing').count(),
+        'overdue_followups': FollowUpTask.objects.exclude(
+            status__in=['completed', 'cancelled']
+        ).filter(due_date__lt=today).count(),
+        'missed_appointments': Appointment.objects.filter(status='missed').count(),
+        'pending_referrals': Referral.objects.filter(status='pending').count(),
+        'district_rows': district_rows,
+    }
+    return render(request, 'core/reports.html', {'report': report})
+
+
 def get_status_summary(queryset):
     """Return a list of status counts for the dashboard chart."""
     return list(
