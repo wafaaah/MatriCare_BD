@@ -2809,3 +2809,98 @@ no blend mode is needed; use normal instead.
         margin-bottom: 42px;
     }
 }
+
+/* Shared mobile layout adjustments */
+html,
+body {
+    max-width: 100%;
+    overflow-x: hidden;
+}
+
+img,
+video,
+iframe {
+    max-width: 100%;
+}
+
+input,
+select,
+textarea,
+button {
+    max-width: 100%;
+}
+
+.table {
+    width: 100%;
+}
+
+@media (max-width: 640px) {
+    .site-navbar {
+        min-height: auto;
+        padding: 10px 14px;
+        flex-wrap: wrap;
+        gap: 8px;
+    }
+
+    .site-navbar .navbar-start {
+        min-height: 48px;
+        flex: 1 1 100%;
+    }
+
+    .site-navbar .navbar-end {
+        width: 100%;
+        justify-content: flex-start;
+        flex-wrap: wrap;
+        gap: 6px;
+    }
+
+    .site-navbar .btn {
+        min-height: 38px;
+        padding-inline: 10px;
+    }
+
+    main {
+        min-width: 0;
+    }
+
+    .soft-card {
+        overflow-wrap: anywhere;
+    }
+
+    .soft-card form {
+        min-width: 0;
+    }
+
+    .soft-card input,
+    .soft-card select,
+    .soft-card textarea {
+        width: 100%;
+    }
+
+    .overflow-x-auto {
+        max-width: 100%;
+        overflow-x: auto;
+        -webkit-overflow-scrolling: touch;
+    }
+
+    .footer {
+        padding-inline: 14px;
+        text-align: center;
+    }
+}
+
+@media (max-width: 420px) {
+    .soft-card {
+        border-radius: 14px;
+    }
+
+    .soft-card .flex.gap-2 {
+        flex-wrap: wrap;
+    }
+
+    .soft-card .btn {
+        min-height: 36px;
+        padding-inline: 9px;
+        font-size: 0.75rem;
+    }
+}
