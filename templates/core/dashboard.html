@@ -28,6 +28,12 @@
                 <span>▦</span> Overview
             </a>
 
+            {% if user.role == 'patient' or user.role == 'doctor' or user.role == 'admin' or user.is_staff %}
+                <a href="{% url 'appointment_list' %}" class="sidebar-link">
+                    <span>▦</span> Appointments
+                </a>
+            {% endif %}
+
             {% if user.role == 'admin' or user.is_superuser %}
                 <a href="/admin/" class="sidebar-link">
                     <span>♙</span> Administration

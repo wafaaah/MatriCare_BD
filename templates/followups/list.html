@@ -6,6 +6,17 @@
     <b>{{ t.task_title }}</b>
     <p>Patient: {{ t.patient }}</p>
     <p>Due: {{ t.due_date|default:'Not set' }} · {{ t.get_status_display }}</p>
+    {% if user.is_staff or user.role == 'health_worker' and t.assigned_worker_id == user.id %}
+      {% if t.status != 'completed' and t.status != 'cancelled' %}
+        <form method="post" action="{% url 'followup_update_status' t.id %}" class="flex gap-2 mt-3">
+          {% csrf_token %}
+          {% if t.status == 'open' %}
+            <button class="btn btn-outline btn-sm" type="submit" name="status" value="in_progress">Start task</button>
+          {% endif %}
+          <button class="btn btn-primary btn-sm" type="submit" name="status" value="completed">Mark completed</button>
+        </form>
+      {% endif %}
+    {% endif %}
   </div>
   {% empty %}
   <p>No follow-up tasks found.</p>
