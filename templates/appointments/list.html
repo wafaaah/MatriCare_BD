@@ -7,6 +7,25 @@
     <p>{{ a.appointment_date }} · {{ a.purpose }}</p>
     <span class="badge badge-secondary">{{ a.get_status_display }}</span>
     <p>{{ a.facility|default:'Facility not selected' }}</p>
+    {% if a.status == 'requested' %}
+      {% if user.is_staff or user.role == 'admin' or user.role == 'doctor' and a.doctor_id == user.id %}
+        <div class="flex gap-2 mt-3">
+          <form method="post" action="{% url 'appointment_update_status' a.id %}">
+            {% csrf_token %}<input type="hidden" name="status" value="confirmed">
+            <button class="btn btn-primary btn-sm" type="submit">Confirm</button>
+          </form>
+          <form method="post" action="{% url 'appointment_update_status' a.id %}">
+            {% csrf_token %}<input type="hidden" name="status" value="cancelled">
+            <button class="btn btn-outline btn-sm" type="submit">Cancel</button>
+          </form>
+        </div>
+      {% elif user.role == 'patient' %}
+        <form method="post" action="{% url 'appointment_update_status' a.id %}" class="mt-3">
+          {% csrf_token %}<input type="hidden" name="status" value="cancelled">
+          <button class="btn btn-outline btn-sm" type="submit">Cancel request</button>
+        </form>
+      {% endif %}
+    {% endif %}
   </div>
   {% empty %}
   <p>No appointments to display.</p>

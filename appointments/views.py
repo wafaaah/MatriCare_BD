@@ -37,3 +37,36 @@ def appointment_add(request, pregnancy_id):
     else:
         form = AppointmentForm()
     return render(request, 'shared/model_form.html', {'form': form, 'page_title': 'Request ANC appointment'})
+
+
+@login_required
+def appointment_update_status(request, appointment_id):
+    if request.method != 'POST':
+        return redirect('appointment_list')
+
+    appointment = get_object_or_404(Appointment, pk=appointment_id)
+    user = request.user
+    new_status = request.POST.get('status')
+
+    if new_status not in {'confirmed', 'completed', 'cancelled'}:
+        messages.error(request, 'Choose a valid appointment status.')
+        return redirect('appointment_list')
+
+    is_patient_owner = (
+        user.role == 'patient'
+        and appointment.pregnancy.patient.user_id == user.id
+    )
+    is_staff_member = user.is_staff or user.role == 'admin'
+    is_assigned_doctor = user.role == 'doctor' and appointment.doctor_id == user.id
+
+    if is_patient_owner and new_status == 'cancelled' and appointment.status == 'requested':
+        appointment.status = 'cancelled'
+    elif (is_staff_member or is_assigned_doctor) and appointment.status == 'requested':
+        appointment.status = new_status
+    else:
+        messages.error(request, 'You cannot change this appointment status.')
+        return redirect('appointment_list')
+
+    appointment.save(update_fields=['status'])
+    messages.success(request, 'Appointment status updated.')
+    return redirect('appointment_list')
