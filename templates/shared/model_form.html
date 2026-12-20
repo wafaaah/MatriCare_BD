@@ -1,1 +1,16 @@
+<<<<<<< HEAD
 {% extends 'base.html' %}{% block content %}<div class="max-w-2xl mx-auto px-5 py-10"><div class="soft-card p-8"><h1 class="text-2xl font-bold mb-6">{{ page_title }}</h1><form method="post" enctype="multipart/form-data">{% csrf_token %}{{ form.as_p }}<button class="btn btn-primary mt-5">Save</button></form></div></div>{% endblock %}
+=======
+{% extends 'base.html' %}{% block content %}
+<div class="max-w-2xl mx-auto px-5 py-10">
+  <div class="soft-card p-8">
+    <h1 class="text-2xl font-bold mb-6">{{ page_title }}</h1>
+    <form method="post" enctype="multipart/form-data">
+      {% csrf_token %}{{ form.as_p }}<button class="btn btn-primary mt-5">
+        Save
+      </button>
+    </form>
+  </div>
+</div>
+{% endblock %}
+>>>>>>> 3131f662f2ee1b4ca134303efc4a38e4a1096c32

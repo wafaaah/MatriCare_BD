@@ -101,4 +101,8 @@ msgid "Patient count"
 msgstr "রোগীর সংখ্যা"
 
 msgid "No district data recorded."
+<<<<<<< HEAD
 msgstr "জেলার কোনো তথ্য নেই।"
+=======
+msgstr "জেলার কোনো তথ্য নেই।"
+>>>>>>> 3131f662f2ee1b4ca134303efc4a38e4a1096c32

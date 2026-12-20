@@ -1,13 +1,24 @@
+<<<<<<< HEAD
 {% load static i18n %}
 <!doctype html>
 <html lang="en" data-theme="light">
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
+=======
+
+{% load static i18n %}
+<!doctype html>
+<html lang="en" data-theme="light">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+>>>>>>> 3131f662f2ee1b4ca134303efc4a38e4a1096c32
 
     <title>{% block title %}MatriCare BD{% endblock %}</title>
 
     <link
+<<<<<<< HEAD
       href="https://cdn.jsdelivr.net/npm/daisyui@5"
       rel="stylesheet"
       type="text/css"
@@ -135,3 +146,138 @@
     {% block extra_js %}{% endblock %}
   </body>
 </html>
+=======
+        href="https://cdn.jsdelivr.net/npm/daisyui@5"
+        rel="stylesheet"
+        type="text/css"
+    >
+
+    <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+
+    <link
+        rel="stylesheet"
+        href="{% static 'css/style.css' %}"
+    >
+
+    <link
+        rel="icon"
+        type="image/jpeg"
+        href="{% static 'images/matricare-logo.jpg' %}"
+    >
+
+    <link
+        rel="apple-touch-icon"
+        href="{% static 'images/matricare-logo.jpg' %}"
+    >
+
+    {% block extra_css %}{% endblock %}
+</head>
+
+<body class="{% block body_class %}{% endblock %}">
+
+    {% if request.resolver_match.url_name != 'dashboard' %}
+    <nav class="navbar bg-base-100 shadow-sm px-4 lg:px-10 site-navbar">
+
+        <div class="navbar-start">
+            <a href="{% url 'home' %}" class="brand flex items-center gap-3">
+
+                <img
+                    src="{% static 'images/matricare-logo.jpg' %}"
+                    alt="MatriCare BD Logo"
+                    class="w-12 h-12 object-contain rounded-full"
+                >
+
+                <span class="text-xl font-bold text-[#493A55]">
+                    MatriCare <span class="text-[#A78BCA]">BD</span>
+                </span>
+
+            </a>
+        </div>
+
+        <div class="navbar-end gap-2">
+
+            <a href="{% url 'facility_list' %}" class="btn btn-ghost btn-sm">
+                {% trans "Facilities" %}
+            </a>
+
+            <a href="{% url 'education_list' %}" class="btn btn-ghost btn-sm">
+                {% trans "Education" %}
+            </a>
+
+            {% if user.is_authenticated %}
+
+                <a href="{% url 'appointment_list' %}" class="btn btn-ghost btn-sm">
+                    {% trans "Appointments" %}
+                </a>
+
+                <a href="{% url 'dashboard' %}" class="btn btn-primary btn-sm">
+                    {% trans "Dashboard" %}
+                </a>
+
+                <form method="post" action="{% url 'logout' %}">
+                    {% csrf_token %}
+                    <button type="submit" class="btn btn-outline btn-sm">
+                        {% trans "Logout" %}
+                    </button>
+                </form>
+
+            {% else %}
+
+                <a href="{% url 'login' %}" class="btn btn-ghost btn-sm">
+                    {% trans "Login" %}
+                </a>
+
+                <a href="{% url 'register' %}" class="btn btn-primary btn-sm">
+                    {% trans "Register" %}
+                </a>
+
+            {% endif %}
+
+            <form action="{% url 'set_language' %}" method="post" class="ml-2">
+                {% csrf_token %}
+                <input type="hidden" name="next" value="{{ request.get_full_path }}">
+                <select name="language" class="select select-bordered select-sm" onchange="this.form.submit()" aria-label="Select language">
+                    <option value="en" {% if request.LANGUAGE_CODE == 'en' %}selected{% endif %}>English</option>
+                    <option value="bn" {% if request.LANGUAGE_CODE == 'bn' %}selected{% endif %}>বাংলা</option>
+                </select>
+            </form>
+
+        </div>
+    </nav>
+    {% endif %}
+
+
+    {% if messages %}
+    <div class="max-w-6xl mx-auto px-4 pt-4">
+
+        {% for message in messages %}
+            <div class="alert alert-info mb-2">
+                {{ message }}
+            </div>
+        {% endfor %}
+
+    </div>
+    {% endif %}
+
+
+    <main class="min-h-screen">
+        {% block content %}{% endblock %}
+    </main>
+
+
+    {% if request.resolver_match.url_name != 'dashboard' %}
+    <footer class="footer footer-center bg-white p-6 text-slate-600">
+        <p>
+            © 2026 MatriCare BD · Maternal healthcare coordination and awareness
+        </p>
+    </footer>
+    {% endif %}
+
+
+    <script src="{% static 'js/app.js' %}" defer></script>
+
+    {% block extra_js %}{% endblock %}
+
+</body>
+</html>
+>>>>>>> 3131f662f2ee1b4ca134303efc4a38e4a1096c32

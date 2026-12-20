@@ -1,3 +1,4 @@
+<<<<<<< HEAD
 {% extends "base.html" %}
 
 {% block content %}
@@ -34,3 +35,28 @@
   {% endfor %}
 </div>
 {% endblock %}
+=======
+{% extends 'base.html' %}{% block content %}
+<div class="max-w-5xl mx-auto p-5 py-10">
+  <h1 class="text-3xl font-bold mb-6">My reminders</h1>
+  {% for r in reminders %}
+  <div class="soft-card p-5 mb-3">
+    <b>{{ r.get_reminder_type_display }}</b>
+    <p>{{ r.message }}</p>
+    <p class="text-sm muted">{{ r.scheduled_at|date:'M j, Y, g:i A' }}</p>
+    {% if r.is_read %}
+      <span class="badge badge-ghost">Read</span>
+    {% else %}
+      <span class="badge badge-primary">Unread</span>
+      <form method="post" action="{% url 'reminder_mark_read' r.id %}" class="mt-3">
+        {% csrf_token %}
+        <button class="btn btn-outline btn-sm" type="submit">Mark as read</button>
+      </form>
+    {% endif %}
+  </div>
+  {% empty %}
+  <p>You have no reminders.</p>
+  {% endfor %}
+</div>
+{% endblock %}
+>>>>>>> 3131f662f2ee1b4ca134303efc4a38e4a1096c32

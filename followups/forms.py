@@ -15,6 +15,7 @@ class ReferralForm(forms.ModelForm):
 
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
+<<<<<<< HEAD
         self.fields["patient"].queryset = (
             PatientProfile.objects
             .select_related("user")
@@ -25,3 +26,7 @@ class ReferralForm(forms.ModelForm):
             .filter(is_active=True)
             .order_by("district", "name")
         )
+=======
+        self.fields["patient"].queryset = PatientProfile.objects.select_related("user").order_by("user__username")
+        self.fields["facility"].queryset = Facility.objects.filter(is_active=True).order_by("district", "name")
+>>>>>>> 3131f662f2ee1b4ca134303efc4a38e4a1096c32

@@ -1,3 +1,4 @@
+<<<<<<< HEAD
 # Python
 __pycache__/
 *.py[cod]
@@ -45,3 +46,12 @@ htmlcov/
 
 # Local uploads (review before committing)
 media/
+=======
+.venv/
+__pycache__/
+*.py[cod]
+db.sqlite3
+.env
+media/
+staticfiles/
+>>>>>>> 3131f662f2ee1b4ca134303efc4a38e4a1096c32

@@ -2499,7 +2499,10 @@ no blend mode is needed; use normal instead.
     }
 
     .hero-image-frame {
+<<<<<<< HEAD
         
+=======
+>>>>>>> 3131f662f2ee1b4ca134303efc4a38e4a1096c32
         height: 100px;
     }
 
@@ -2738,8 +2741,85 @@ no blend mode is needed; use normal instead.
     }
 }
 
+<<<<<<< HEAD
 /* Add to the end of static/css/style.css */
 
+=======
+/* Faculty showcase slice */
+.showcase-demo {
+    width: min(1100px, calc(100% - 48px));
+    margin: 12px auto 56px;
+    padding: clamp(24px, 4vw, 42px);
+    display: grid;
+    grid-template-columns: 1.2fr 0.8fr;
+    gap: 22px 48px;
+    align-items: center;
+    border: 1px solid #eadfee;
+    border-radius: 24px;
+    background: linear-gradient(135deg, #fff 0%, #faf6fc 100%);
+    box-shadow: 0 16px 42px rgba(73, 58, 85, 0.07);
+}
+
+.showcase-demo-copy h2 {
+    margin: 10px 0;
+    color: #493A55;
+    font-size: clamp(24px, 3vw, 34px);
+    line-height: 1.2;
+}
+
+.showcase-demo-copy p,
+.showcase-demo-note {
+    color: #81758A;
+    line-height: 1.7;
+}
+
+.showcase-demo-access {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 14px;
+    padding: 20px;
+    border-radius: 17px;
+    background: #fff;
+    border: 1px solid #eee6f0;
+}
+
+.showcase-demo-access div span,
+.showcase-demo-access div strong {
+    display: block;
+}
+
+.showcase-demo-access div span {
+    margin-bottom: 5px;
+    color: #81758A;
+    font-size: 12px;
+}
+
+.showcase-demo-access div strong {
+    color: #493A55;
+    overflow-wrap: anywhere;
+}
+
+.showcase-demo-access .hero-primary-btn {
+    grid-column: 1 / -1;
+    justify-content: center;
+}
+
+.showcase-demo-note {
+    grid-column: 1 / -1;
+    margin: 0;
+    font-size: 12px;
+}
+
+@media (max-width: 720px) {
+    .showcase-demo {
+        grid-template-columns: 1fr;
+        width: calc(100% - 36px);
+        margin-bottom: 42px;
+    }
+}
+
+/* Shared mobile layout adjustments */
+>>>>>>> 3131f662f2ee1b4ca134303efc4a38e4a1096c32
 html,
 body {
     max-width: 100%;
@@ -2832,4 +2912,8 @@ button {
         padding-inline: 9px;
         font-size: 0.75rem;
     }
+<<<<<<< HEAD
 }
+=======
+}
+>>>>>>> 3131f662f2ee1b4ca134303efc4a38e4a1096c32
