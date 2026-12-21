@@ -1,0 +1,66 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="max-w-5xl mx-auto p-5 py-10">
+  <h1 class="text-3xl font-bold mb-6">Medication and vaccination records</h1>
+
+  <section class="soft-card p-5 mb-6">
+    <h2 class="text-xl font-bold mb-3">Medications recorded by your care team</h2>
+
+    {% for medication in medications %}
+      <article class="border-b py-3 last:border-0">
+        <strong>{{ medication.name }}</strong>
+        <p>Instructions: {{ medication.dosage_instructions|default:"Not recorded" }}</p>
+        <p>Schedule: {{ medication.schedule|default:"Not recorded" }}</p>
+        <p>
+          Dates:
+          {{ medication.start_date|default:"Not recorded" }}
+          –
+          {{ medication.end_date|default:"Not recorded" }}
+        </p>
+        {% if medication.note %}<p>{{ medication.note }}</p>{% endif %}
+
+        {% if user.role == "patient" %}
+          <a class="btn btn-outline btn-sm mt-2" href="{% url 'reminder_add' %}">
+            Add medication reminder
+          </a>
+        {% endif %}
+      </article>
+    {% empty %}
+      <p>No medication records found.</p>
+    {% endfor %}
+  </section>
+
+  <section class="soft-card p-5">
+    <h2 class="text-xl font-bold mb-3">Vaccinations</h2>
+
+    {% for vaccination in vaccinations %}
+      <article class="border-b py-3 last:border-0">
+        <strong>{{ vaccination.vaccine_name }}</strong>
+        <p>Due date: {{ vaccination.due_date|default:"Not recorded" }}</p>
+        <p>
+          Completion date:
+          {{ vaccination.completion_date|default:"Not recorded" }}
+        </p>
+
+        {% if vaccination.note %}<p>{{ vaccination.note }}</p>{% endif %}
+
+        {% if user.role == "patient" and vaccination.due_date and not vaccination.completion_date %}
+          <form
+            method="post"
+            action="{% url 'vaccination_reminder' vaccination.id %}"
+            class="mt-2"
+          >
+            {% csrf_token %}
+            <button class="btn btn-outline btn-sm" type="submit">
+              Add vaccination reminder
+            </button>
+          </form>
+        {% endif %}
+      </article>
+    {% empty %}
+      <p>No vaccination records found.</p>
+    {% endfor %}
+  </section>
+</div>
+{% endblock %}
