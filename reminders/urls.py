@@ -8,4 +8,6 @@ urlpatterns = [
         reminder_mark_read,
         name="reminder_mark_read",
     ),
+
+    path("add/", reminder_add, name="reminder_add"),
 ]

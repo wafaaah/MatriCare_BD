@@ -2,21 +2,33 @@
 
 {% block content %}
 <div class="max-w-5xl mx-auto p-5 py-10">
-  <h1 class="text-3xl font-bold mb-6">My reminders</h1>
+  <div class="flex flex-wrap items-center justify-between gap-3 mb-6">
+    <h1 class="text-3xl font-bold">My reminders</h1>
+
+    <a class="btn btn-primary" href="{% url 'reminder_add' %}">
+      Add reminder
+    </a>
+  </div>
 
   {% for reminder in reminders %}
     <div class="soft-card p-5 mb-3">
-      <b>{{ reminder.get_reminder_type_display }}</b>
-      <p>{{ reminder.message }}</p>
-      <p class="text-sm muted">
-        {{ reminder.scheduled_at|date:"M j, Y, g:i A" }}
+      <div class="flex flex-wrap items-center justify-between gap-2">
+        <b>{{ reminder.get_reminder_type_display }}</b>
+
+        {% if reminder.is_read %}
+          <span class="badge badge-ghost">Read</span>
+        {% else %}
+          <span class="badge badge-primary">Unread</span>
+        {% endif %}
+      </div>
+
+      <p class="mt-2">{{ reminder.message }}</p>
+
+      <p class="text-sm muted mt-1">
+        Scheduled: {{ reminder.scheduled_at|date:"M j, Y, g:i A" }}
       </p>
 
-      {% if reminder.is_read %}
-        <span class="badge badge-ghost">Read</span>
-      {% else %}
-        <span class="badge badge-primary">Unread</span>
-
+      {% if not reminder.is_read %}
         <form
           method="post"
           action="{% url 'reminder_mark_read' reminder.id %}"
@@ -30,7 +42,9 @@
       {% endif %}
     </div>
   {% empty %}
-    <p>You have no reminders.</p>
+    <div class="soft-card p-5">
+      <p>You have no reminders.</p>
+    </div>
   {% endfor %}
 </div>
 {% endblock %}
