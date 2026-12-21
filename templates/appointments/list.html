@@ -4,40 +4,37 @@
 <div class="max-w-5xl mx-auto p-5 py-10">
   <h1 class="text-3xl font-bold mb-6">Appointments</h1>
 
-  {% for appointment in appointments %}
+  {% for a in appointments %}
     <div class="soft-card p-5 mb-3">
-      <b>{{ appointment.pregnancy.patient }}</b>
+      <b>{{ a.pregnancy.patient }}</b>
 
       <p>
-        {{ appointment.appointment_date|date:"M j, Y, g:i A" }}
-        · {{ appointment.purpose }}
+        {{ a.appointment_date|date:"M j, Y, g:i A" }}
+        · {{ a.purpose }}
       </p>
 
       <span class="badge badge-secondary">
-        {{ appointment.get_status_display }}
+        {{ a.get_status_display }}
       </span>
 
       <p>
         Facility:
-        {{ appointment.facility|default:"Facility not selected" }}
+        {{ a.facility|default:"Facility not selected" }}
       </p>
 
       <p>
         Doctor:
-        {% if appointment.doctor %}
-          {{ appointment.doctor.get_full_name|default:appointment.doctor.username }}
+        {% if a.doctor %}
+          {{ a.doctor.get_full_name|default:a.doctor.username }}
         {% else %}
           Not assigned
         {% endif %}
       </p>
 
-      {% if appointment.status == "requested" %}
-        {% if user.is_staff or user.role == "admin" or user.role == "doctor" and appointment.doctor_id == user.id %}
+      {% if a.status == "requested" %}
+        {% if user.is_staff or user.role == "admin" or user.role == "doctor" and a.doctor_id == user.id %}
           <div class="flex gap-2 mt-3">
-            <form
-              method="post"
-              action="{% url 'appointment_update_status' appointment.id %}"
-            >
+            <form method="post" action="{% url 'appointment_update_status' a.id %}">
               {% csrf_token %}
               <button
                 class="btn btn-primary btn-sm"
@@ -49,10 +46,7 @@
               </button>
             </form>
 
-            <form
-              method="post"
-              action="{% url 'appointment_update_status' appointment.id %}"
-            >
+            <form method="post" action="{% url 'appointment_update_status' a.id %}">
               {% csrf_token %}
               <button
                 class="btn btn-outline btn-sm"
@@ -67,7 +61,7 @@
         {% elif user.role == "patient" %}
           <form
             method="post"
-            action="{% url 'appointment_update_status' appointment.id %}"
+            action="{% url 'appointment_update_status' a.id %}"
             class="mt-3"
           >
             {% csrf_token %}
@@ -83,12 +77,60 @@
         {% endif %}
       {% endif %}
 
-      {% if appointment.can_mark_missed %}
-        <div class="flex gap-2 mt-3">
-          <form
-            method="post"
-            action="{% url 'appointment_update_status' appointment.id %}"
+      {% if user.role == "patient" and a.status == "confirmed" %}
+        {% if a.reschedule_status == "none" or a.reschedule_status == "rejected" %}
+          <a
+            class="btn btn-outline btn-sm mt-3"
+            href="{% url 'appointment_reschedule_request' a.id %}"
           >
+            Request a new time
+          </a>
+        {% elif a.reschedule_status == "pending" %}
+          <p class="mt-3">Rescheduling request pending.</p>
+        {% endif %}
+      {% endif %}
+
+      {% if a.reschedule_status == "pending" %}
+        {% if user.is_staff or user.role == "admin" or user.role == "doctor" and a.doctor_id == user.id %}
+          <p>Requested time: {{ a.reschedule_requested_for|date:"M j, Y, g:i A" }}</p>
+
+          <div class="flex gap-2 mt-3">
+            <form
+              method="post"
+              action="{% url 'appointment_reschedule_decision' a.id %}"
+            >
+              {% csrf_token %}
+              <button
+                class="btn btn-primary btn-sm"
+                type="submit"
+                name="decision"
+                value="approved"
+              >
+                Approve new time
+              </button>
+            </form>
+
+            <form
+              method="post"
+              action="{% url 'appointment_reschedule_decision' a.id %}"
+            >
+              {% csrf_token %}
+              <button
+                class="btn btn-outline btn-sm"
+                type="submit"
+                name="decision"
+                value="rejected"
+              >
+                Reject new time
+              </button>
+            </form>
+          </div>
+        {% endif %}
+      {% endif %}
+
+      {% if a.can_mark_missed %}
+        <div class="flex gap-2 mt-3">
+          <form method="post" action="{% url 'appointment_update_status' a.id %}">
             {% csrf_token %}
             <button
               class="btn btn-primary btn-sm"
@@ -100,10 +142,7 @@
             </button>
           </form>
 
-          <form
-            method="post"
-            action="{% url 'appointment_update_status' appointment.id %}"
-          >
+          <form method="post" action="{% url 'appointment_update_status' a.id %}">
             {% csrf_token %}
             <button
               class="btn btn-outline btn-sm"

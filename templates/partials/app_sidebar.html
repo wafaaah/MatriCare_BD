@@ -1,0 +1,105 @@
+<aside class="app-sidebar" id="dashboardSidebar">
+  <a href="{% url 'home' %}" class="app-sidebar-brand">
+    <span class="app-sidebar-logo" aria-hidden="true">♡</span>
+    <span>
+      <strong>MatriCare BD</strong>
+      <small>Care, connected.</small>
+    </span>
+  </a>
+
+  <form action="{% url 'set_language' %}" method="post" class="app-sidebar-language">
+    {% csrf_token %}
+    <input type="hidden" name="next" value="{{ request.get_full_path }}">
+    <label class="sr-only" for="sidebarLanguage">Language</label>
+    <select
+      id="sidebarLanguage"
+      name="language"
+      class="select select-bordered select-sm w-full"
+      onchange="this.form.submit()"
+    >
+      <option value="en" {% if request.LANGUAGE_CODE == "en" %}selected{% endif %}>English</option>
+      <option value="bn" {% if request.LANGUAGE_CODE == "bn" %}selected{% endif %}>বাংলা</option>
+    </select>
+  </form>
+
+  <p class="app-sidebar-label">YOUR WORKSPACE</p>
+
+  <nav class="app-sidebar-nav" aria-label="Main navigation">
+    <a
+      href="{% url 'dashboard' %}"
+      class="app-sidebar-link {% if request.resolver_match.url_name == 'dashboard' %}active{% endif %}"
+    >
+      <span aria-hidden="true">▦</span><span>Dashboard</span>
+    </a>
+
+    {% if user.role == "patient" %}
+      <a href="{% url 'patient_profile' %}" class="app-sidebar-link">
+        <span aria-hidden="true">♙</span><span>My profile</span>
+      </a>
+      <a href="{% url 'pregnancy_list' %}" class="app-sidebar-link">
+        <span aria-hidden="true">♡</span><span>My pregnancies</span>
+      </a>
+      <a href="{% url 'appointment_list' %}" class="app-sidebar-link">
+        <span aria-hidden="true">▦</span><span>Appointments</span>
+      </a>
+      <a href="{% url 'reminder_list' %}" class="app-sidebar-link">
+        <span aria-hidden="true">♧</span><span>Reminders</span>
+      </a>
+      <a href="{% url 'emergency_card' %}" class="app-sidebar-link">
+        <span aria-hidden="true">♡</span><span>Emergency card</span>
+      </a>
+      <a href="{% url 'referral_list' %}" class="app-sidebar-link">
+        <span aria-hidden="true">➜</span><span>My referrals</span>
+      </a>
+    {% elif user.role == "doctor" %}
+      <a href="{% url 'appointment_list' %}" class="app-sidebar-link">
+        <span aria-hidden="true">▦</span><span>Appointments</span>
+      </a>
+      <a href="{% url 'record_list' %}" class="app-sidebar-link">
+        <span aria-hidden="true">▤</span><span>Health records</span>
+      </a>
+      <a href="{% url 'referral_list' %}" class="app-sidebar-link">
+        <span aria-hidden="true">➜</span><span>Referrals</span>
+      </a>
+    {% elif user.role == "health_worker" %}
+      <a href="{% url 'followup_list' %}" class="app-sidebar-link">
+        <span aria-hidden="true">☷</span><span>Follow-ups</span>
+      </a>
+      <a href="{% url 'referral_list' %}" class="app-sidebar-link">
+        <span aria-hidden="true">➜</span><span>Referrals</span>
+      </a>
+    {% endif %}
+
+    <a href="{% url 'facility_list' %}" class="app-sidebar-link">
+      <span aria-hidden="true">▥</span><span>Facilities</span>
+    </a>
+    <a href="{% url 'education_list' %}" class="app-sidebar-link">
+      <span aria-hidden="true">▤</span><span>Education</span>
+    </a>
+
+    {% if user.role == "admin" or user.is_staff or user.is_superuser %}
+      <p class="app-sidebar-label">ADMINISTRATION</p>
+      <a href="{% url 'service_reports' %}" class="app-sidebar-link">
+        <span aria-hidden="true">▤</span><span>Service reports</span>
+      </a>
+      <a href="/admin/" class="app-sidebar-link">
+        <span aria-hidden="true">⚙</span><span>Django admin</span>
+      </a>
+    {% endif %}
+  </nav>
+
+  <div class="app-sidebar-account">
+    <div class="app-sidebar-user">
+      <span class="app-sidebar-avatar">{{ user.username|first|upper }}</span>
+      <span class="app-sidebar-user-info">
+        <strong>{{ user.first_name|default:user.username }}</strong>
+        <small>{{ user.get_role_display }}</small>
+      </span>
+    </div>
+
+    <form method="post" action="{% url 'logout' %}">
+      {% csrf_token %}
+      <button type="submit" class="app-sidebar-logout">Log out</button>
+    </form>
+  </div>
+</aside>

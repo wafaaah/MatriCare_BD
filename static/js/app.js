@@ -19,17 +19,26 @@ document.addEventListener("DOMContentLoaded", function () {
         });
     }
 
-    // SEARCH RECENT ACTIVITY
+        // SEARCH AND FILTER RECENT ACTIVITY
 
     const searchInput = document.getElementById("dashboardSearch");
+    const clearSearchButton = document.getElementById("clearDashboardSearch");
     const activityRows = document.querySelectorAll("[data-activity-row]");
     const activityFilter = document.getElementById("activityFilter");
     const noResults = document.getElementById("activityNoResults");
+    const resultCount = document.getElementById("activityResultCount");
+
+    function normalizeText(value) {
+        return value
+            .toLocaleLowerCase()
+            .normalize("NFKD")
+            .replace(/[\u0300-\u036f]/g, "")
+            .trim();
+    }
 
     function filterActivity() {
-
         const searchText = searchInput
-            ? searchInput.value.toLowerCase().trim()
+            ? normalizeText(searchInput.value)
             : "";
 
         const selectedCategory = activityFilter
@@ -39,37 +48,80 @@ document.addEventListener("DOMContentLoaded", function () {
         let visibleCount = 0;
 
         activityRows.forEach(function (row) {
-
-            const rowText = row.textContent.toLowerCase();
-            const category = row.dataset.category;
+            const rowText = normalizeText(row.textContent);
+            const category = row.dataset.category || "";
 
             const matchesSearch = rowText.includes(searchText);
-
             const matchesCategory =
                 selectedCategory === "all" ||
                 category === selectedCategory;
 
-            if (matchesSearch && matchesCategory) {
-                row.style.display = "";
-                visibleCount++;
-            } else {
-                row.style.display = "none";
+            const isVisible = matchesSearch && matchesCategory;
+            row.hidden = !isVisible;
+
+            if (isVisible) {
+                visibleCount += 1;
             }
         });
 
         if (noResults) {
             noResults.hidden = visibleCount !== 0;
         }
+
+        if (resultCount) {
+            resultCount.textContent =
+                visibleCount === 1
+                    ? "1 result"
+                    : `${visibleCount} results`;
+        }
+
+        if (clearSearchButton && searchInput) {
+            clearSearchButton.hidden = searchInput.value.length === 0;
+        }
     }
 
     if (searchInput) {
         searchInput.addEventListener("input", filterActivity);
+
+        searchInput.addEventListener("keydown", function (event) {
+            if (event.key === "Escape") {
+                searchInput.value = "";
+                filterActivity();
+            }
+        });
+    }
+
+    if (clearSearchButton && searchInput) {
+        clearSearchButton.addEventListener("click", function () {
+            searchInput.value = "";
+            searchInput.focus();
+            filterActivity();
+        });
     }
 
     if (activityFilter) {
         activityFilter.addEventListener("change", filterActivity);
     }
 
+    document.addEventListener("keydown", function (event) {
+        const activeTag = document.activeElement
+            ? document.activeElement.tagName
+            : "";
+
+        if (
+            event.key === "/" &&
+            activeTag !== "INPUT" &&
+            activeTag !== "TEXTAREA" &&
+            searchInput
+        ) {
+            event.preventDefault();
+            searchInput.focus();
+        }
+    });
+
+    filterActivity();
+
+    
     // CHART BAR WIDTH
 
     const chartRows = document.querySelectorAll(".chart-row");

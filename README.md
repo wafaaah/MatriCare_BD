@@ -44,18 +44,6 @@ This creates example accounts with password `DemoPass123!`:
 
 Change these credentials immediately if you reuse the environment. The command uses synthetic data only.
 
-<<<<<<< HEAD
-=======
-### Faculty showcase walkthrough
-1. Start the development server with `python manage.py runserver`.
-2. Open the home page and use the **Open patient demo** card, or visit `/accounts/login/`.
-3. Sign in as `demo_patient` with `DemoPass123!`.
-4. Show the patient dashboard, pregnancy estimate, and confirmed appointment at Demo Community Clinic.
-5. Visit **My pregnancies** or **Appointments** to show the linked records.
-
-The showcase covers one small vertical slice of the larger project. Demo credentials are for a local classroom prototype only. Do not use real patient data or deploy with the demo accounts enabled.
-
->>>>>>> 3131f662f2ee1b4ca134303efc4a38e4a1096c32
 ## Main routes
 - `/` Home
 - `/accounts/register/` Patient registration
@@ -73,7 +61,4 @@ accounts, patients, pregnancies, facilities, appointments, health_records, follo
 ```cmd
 python manage.py test
 ```
-<<<<<<< HEAD
-=======
 "# MatriCare_BD" 
->>>>>>> 3131f662f2ee1b4ca134303efc4a38e4a1096c32

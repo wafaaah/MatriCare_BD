@@ -217,7 +217,12 @@ def dashboard(request):
         appointments = Appointment.objects.filter(
             doctor=user
         )
-
+        
+        context["next_appointment"] = appointments.filter(
+            appointment_date__gte=timezone.now(),
+             status__in=["requested", "confirmed"],
+        ).order_by("appointment_date").first()
+        
         context['overview_title'] = 'My clinical overview'
 
         context['stats'] = [
@@ -264,6 +269,10 @@ def dashboard(request):
         tasks = FollowUpTask.objects.filter(
             assigned_worker=user
         )
+
+        context["next_task"] = tasks.exclude(
+            status__in=["completed", "cancelled"]
+        ).order_by("due_date").first()
 
         context['overview_title'] = 'My follow-up overview'
 
@@ -323,6 +332,23 @@ def dashboard(request):
                 pregnancy__patient=profile
             )
 
+            context["active_pregnancy"] = pregnancies.filter(
+                status="ongoing"
+            ).order_by("-created_at").first()
+
+            context["next_appointment"] = appointments.filter(
+                appointment_date__gte=timezone.now(),
+                status__in=["requested", "confirmed"],
+            ).order_by("appointment_date").first()
+
+            context["next_reminder"] = (
+                reminders
+                .filter(scheduled_at__gte=timezone.now())
+                .exclude(message__icontains="demo")
+                .order_by("scheduled_at")
+                .first()
+            )
+            
             health_records = HealthRecord.objects.filter(
                 pregnancy__patient=profile
             )

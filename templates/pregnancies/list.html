@@ -24,9 +24,59 @@
       href="{% url 'appointment_add' p.id %}"
       >Request ANC appointment</a
     >
+
   </div>
   {% empty %}
-  <p>No pregnancy records yet.</p>
+    <p>No pregnancy records yet.</p>
   {% endfor %}
+
+   {# templates/pregnancies/list.html — put inside the pregnancy card #}
+
+  {% if p.progress %}
+    <p>
+      Week {{ p.progress.weeks }} + {{ p.progress.days }} days
+      · Trimester {{ p.progress.trimester }}
+    </p>
+
+    <progress
+      class="progress progress-primary w-full"
+      value="{{ p.progress.percent }}"
+      max="100"
+    ></progress>
+
+    <p>{{ p.progress.percent }}% of the estimated 40 weeks</p>
+  {% endif %}
+
+  {% if p.gestational_weeks != None %}
+    <p>
+      Estimated progress:
+      Week {{ p.gestational_weeks }}, day {{ p.gestational_days }}
+    </p>
+
+    <progress
+      class="progress progress-primary w-full"
+      value="{{ p.progress_percent }}"
+      max="100"
+    ></progress>
+
+    <p class="text-xs muted">
+      This is an LMP-based estimate. A clinician may establish a different due date.
+    </p>
+ {% endif %}
+
+ {% if pregnancy.progress %}
+  <p>
+    Week {{ pregnancy.progress.weeks }} + {{ pregnancy.progress.days }} days
+    · Trimester {{ pregnancy.progress.trimester }}
+  </p>
+
+  <progress
+    class="progress progress-primary w-full"
+    value="{{ pregnancy.progress.percent }}"
+    max="100"
+  ></progress>
+
+  <p>{{ pregnancy.progress.percent }}% of the estimated 40 weeks</p>
+{% endif %}
 </div>
 {% endblock %}

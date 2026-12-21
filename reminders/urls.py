@@ -1,12 +1,19 @@
+# reminders/urls.py
+
 from django.urls import path
-from .views import reminder_add, reminder_list, reminder_mark_read
+from . import views
+
 
 urlpatterns = [
-    path("", reminder_list, name="reminder_list"),
-    path("add/", reminder_add, name="reminder_add"),
+    path("", views.reminder_list, name="reminder_list"),
+    path(
+        "medication/<int:medication_id>/add/",
+        views.medication_reminder_add,
+        name="medication_reminder_add",
+    ),
     path(
         "<int:reminder_id>/read/",
-        reminder_mark_read,
+        views.reminder_mark_read,
         name="reminder_mark_read",
     ),
 ]

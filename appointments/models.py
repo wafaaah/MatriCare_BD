@@ -49,7 +49,20 @@ class Appointment(models.Model):
 
     def __str__(self):
         return f"{self.pregnancy} - {self.appointment_date:%Y-%m-%d}"
+    
+    RESCHEDULE_STATUS = [
+        ("none", "No request"),
+        ("pending", "Pending"),
+        ("approved", "Approved"),
+        ("rejected", "Rejected"),
+    ]
 
+    reschedule_requested_for = models.DateTimeField(null=True, blank=True)
+    reschedule_status = models.CharField(
+        max_length=12,
+        choices=RESCHEDULE_STATUS,
+        default="none",
+    )
 
 class DoctorAvailability(models.Model):
     WEEKDAYS = [
@@ -93,3 +106,4 @@ class DoctorAvailability(models.Model):
             f"{self.doctor} · {self.facility} · "
             f"{self.get_weekday_display()} {self.start_time}"
         )
+

@@ -1,65 +1,107 @@
 {% extends "base.html" %}
 
+{% block title %}Medication and vaccinations | MatriCare BD{% endblock %}
+
 {% block content %}
 <div class="max-w-5xl mx-auto p-5 py-10">
-  <h1 class="text-3xl font-bold mb-6">Medication and vaccination records</h1>
+  <div class="mb-6">
+    <h1 class="text-3xl font-bold">Medication and vaccination plan</h1>
+    <p class="mt-2">
+      Review medication instructions and vaccination dates recorded for your care.
+    </p>
+  </div>
 
   <section class="soft-card p-5 mb-6">
-    <h2 class="text-xl font-bold mb-3">Medications recorded by your care team</h2>
+    <h2 class="text-xl font-bold mb-4">Medications</h2>
 
     {% for medication in medications %}
-      <article class="border-b py-3 last:border-0">
-        <strong>{{ medication.name }}</strong>
-        <p>Instructions: {{ medication.dosage_instructions|default:"Not recorded" }}</p>
-        <p>Schedule: {{ medication.schedule|default:"Not recorded" }}</p>
-        <p>
-          Dates:
-          {{ medication.start_date|default:"Not recorded" }}
-          –
-          {{ medication.end_date|default:"Not recorded" }}
-        </p>
-        {% if medication.note %}<p>{{ medication.note }}</p>{% endif %}
+      <article class="border-b py-4 last:border-0">
+        <h3 class="font-bold">{{ medication.name }}</h3>
+
+        {% if medication.dosage_instructions %}
+          <p>
+            <strong>Dosage:</strong>
+            {{ medication.dosage_instructions }}
+          </p>
+        {% endif %}
+
+        {% if medication.schedule %}
+          <p>
+            <strong>Schedule:</strong>
+            {{ medication.schedule }}
+          </p>
+        {% endif %}
+
+        {% if medication.start_date or medication.end_date %}
+          <p>
+            <strong>Dates:</strong>
+            {{ medication.start_date|default:"Not recorded" }}
+            –
+            {{ medication.end_date|default:"Not recorded" }}
+          </p>
+        {% endif %}
+
+        {% if medication.note %}
+          <p>{{ medication.note }}</p>
+        {% endif %}
 
         {% if user.role == "patient" %}
-          <a class="btn btn-outline btn-sm mt-2" href="{% url 'reminder_add' %}">
-            Add medication reminder
-          </a>
-        {% endif %}
-      </article>
-    {% empty %}
-      <p>No medication records found.</p>
-    {% endfor %}
-  </section>
-
-  <section class="soft-card p-5">
-    <h2 class="text-xl font-bold mb-3">Vaccinations</h2>
-
-    {% for vaccination in vaccinations %}
-      <article class="border-b py-3 last:border-0">
-        <strong>{{ vaccination.vaccine_name }}</strong>
-        <p>Due date: {{ vaccination.due_date|default:"Not recorded" }}</p>
-        <p>
-          Completion date:
-          {{ vaccination.completion_date|default:"Not recorded" }}
-        </p>
-
-        {% if vaccination.note %}<p>{{ vaccination.note }}</p>{% endif %}
-
-        {% if user.role == "patient" and vaccination.due_date and not vaccination.completion_date %}
           <form
             method="post"
-            action="{% url 'vaccination_reminder' vaccination.id %}"
-            class="mt-2"
+            action="{% url 'medication_reminder_add' medication.pk %}"
+            class="mt-4"
           >
             {% csrf_token %}
-            <button class="btn btn-outline btn-sm" type="submit">
-              Add vaccination reminder
+
+            <label
+              class="label"
+              for="scheduled_at_{{ medication.pk }}"
+            >
+              Reminder date and time
+            </label>
+
+            <input
+              id="scheduled_at_{{ medication.pk }}"
+              type="datetime-local"
+              name="scheduled_at"
+              class="input input-bordered w-full max-w-sm"
+              required
+            >
+
+            <button type="submit" class="btn btn-primary btn-sm mt-3">
+              Add medication reminder
             </button>
           </form>
         {% endif %}
       </article>
     {% empty %}
-      <p>No vaccination records found.</p>
+      <p>No medication records are available.</p>
+    {% endfor %}
+  </section>
+
+  <section class="soft-card p-5">
+    <h2 class="text-xl font-bold mb-4">Vaccinations</h2>
+
+    {% for vaccination in vaccinations %}
+      <article class="border-b py-4 last:border-0">
+        <h3 class="font-bold">{{ vaccination.vaccine_name }}</h3>
+
+        <p>
+          <strong>Due date:</strong>
+          {{ vaccination.due_date|default:"Not recorded" }}
+        </p>
+
+        <p>
+          <strong>Completion date:</strong>
+          {{ vaccination.completion_date|default:"Not yet recorded" }}
+        </p>
+
+        {% if vaccination.note %}
+          <p>{{ vaccination.note }}</p>
+        {% endif %}
+      </article>
+    {% empty %}
+      <p>No vaccination records are available.</p>
     {% endfor %}
   </section>
 </div>

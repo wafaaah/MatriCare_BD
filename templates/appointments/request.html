@@ -1,0 +1,36 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="max-w-3xl mx-auto p-5 py-10">
+  <section class="soft-card p-6 mb-6">
+    <h1 class="text-2xl font-bold mb-4">Request an appointment</h1>
+
+    <form method="post">
+      {% csrf_token %}
+      {{ form.as_p }}
+      <button class="btn btn-primary mt-4" type="submit">
+        Request appointment
+      </button>
+    </form>
+  </section>
+
+  <section class="soft-card p-6">
+    <h2 class="text-xl font-bold mb-3">Doctor availability</h2>
+
+    {% for slot in availability_slots %}
+      <div class="border-b py-3 last:border-0">
+        <strong>
+          {{ slot.doctor.get_full_name|default:slot.doctor.username }}
+        </strong>
+        <p>{{ slot.facility.name }} · {{ slot.get_weekday_display }}</p>
+        <p>
+          {{ slot.start_time|time:"g:i A" }}–{{ slot.end_time|time:"g:i A" }}
+          · {{ slot.slot_minutes }} minute slots
+        </p>
+      </div>
+    {% empty %}
+      <p>No doctor schedules have been entered yet.</p>
+    {% endfor %}
+  </section>
+</div>
+{% endblock %}

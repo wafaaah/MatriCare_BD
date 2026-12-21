@@ -1,50 +1,53 @@
+{# templates/reminders/list.html #}
+
 {% extends "base.html" %}
 
-{% block content %}
-<div class="max-w-5xl mx-auto p-5 py-10">
-  <div class="flex flex-wrap items-center justify-between gap-3 mb-6">
-    <h1 class="text-3xl font-bold">My reminders</h1>
+{% block title %}My reminders | MatriCare BD{% endblock %}
 
-    <a class="btn btn-primary" href="{% url 'reminder_add' %}">
-      Add reminder
-    </a>
+{% block content %}
+<div class="max-w-4xl mx-auto p-5 py-10">
+  <div class="mb-6">
+    <h1 class="text-3xl font-bold">My reminders</h1>
+    <p class="mt-2">Medication and care reminders for your account.</p>
   </div>
 
-  {% for reminder in reminders %}
-    <div class="soft-card p-5 mb-3">
-      <div class="flex flex-wrap items-center justify-between gap-2">
-        <b>{{ reminder.get_reminder_type_display }}</b>
+  <section class="soft-card p-5">
+    {% for reminder in reminders %}
+      <article class="border-b py-4 last:border-0">
+        <div class="flex flex-wrap items-start justify-between gap-3">
+          <div>
+            <h2 class="font-bold">{{ reminder.message }}</h2>
+            <p>{{ reminder.scheduled_at|date:"d M Y, g:i A" }}</p>
+            <p>Type: {{ reminder.get_reminder_type_display }}</p>
 
-        {% if reminder.is_read %}
-          <span class="badge badge-ghost">Read</span>
-        {% else %}
-          <span class="badge badge-primary">Unread</span>
-        {% endif %}
-      </div>
+            <p>
+              Status:
+              {% if reminder.is_read %}Read{% else %}Unread{% endif %}
+            </p>
+          </div>
 
-      <p class="mt-2">{{ reminder.message }}</p>
+          {% if not reminder.is_read %}
+            <form
+              method="post"
+              action="{% url 'reminder_mark_read' reminder.pk %}"
+            >
+              {% csrf_token %}
+              <button type="submit" class="btn btn-outline btn-sm">
+                Mark as read
+              </button>
+            </form>
+          {% endif %}
+        </div>
+      </article>
+    {% empty %}
+      <p>You have no reminders yet.</p>
+    {% endfor %}
+  </section>
 
-      <p class="text-sm muted mt-1">
-        Scheduled: {{ reminder.scheduled_at|date:"M j, Y, g:i A" }}
-      </p>
-
-      {% if not reminder.is_read %}
-        <form
-          method="post"
-          action="{% url 'reminder_mark_read' reminder.id %}"
-          class="mt-3"
-        >
-          {% csrf_token %}
-          <button class="btn btn-outline btn-sm" type="submit">
-            Mark as read
-          </button>
-        </form>
-      {% endif %}
-    </div>
-  {% empty %}
-    <div class="soft-card p-5">
-      <p>You have no reminders.</p>
-    </div>
-  {% endfor %}
+  {% if user.role == "patient" %}
+    <a href="{% url 'care_plan' %}" class="btn btn-outline mt-5">
+      Medication and vaccinations
+    </a>
+  {% endif %}
 </div>
 {% endblock %}

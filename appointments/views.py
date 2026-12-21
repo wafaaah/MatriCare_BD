@@ -1,15 +1,15 @@
-# appointments/views.py
-
 from django.contrib import messages
 from django.contrib.auth.decorators import login_required
-from django.shortcuts import render, redirect, get_object_or_404
+from django.shortcuts import get_object_or_404, redirect, render
 from django.utils import timezone
 
 from patients.models import PatientProfile
 from pregnancies.models import PregnancyProfile
 from reminders.models import Reminder
-from .forms import AppointmentForm
-from .models import Appointment
+
+from .availability import slot_is_available
+from .forms import AppointmentForm, AppointmentRescheduleForm
+from .models import Appointment, DoctorAvailability
 
 
 @login_required
@@ -30,11 +30,15 @@ def appointment_list(request):
     appointments = list(
         appointments.select_related(
             "pregnancy",
+            "pregnancy__patient",
+            "pregnancy__patient__user",
             "facility",
+            "doctor",
         ).order_by("-appointment_date")
     )
 
     now = timezone.now()
+
     for appointment in appointments:
         appointment.can_mark_missed = (
             appointment.status == "confirmed"
@@ -61,11 +65,14 @@ def appointment_add(request, pregnancy_id):
     if request.user.role != "patient":
         messages.error(
             request,
-            "Only patients can request their appointments.",
+            "Only patients can request appointments.",
         )
         return redirect("dashboard")
 
-    patient = get_object_or_404(PatientProfile, user=request.user)
+    patient = get_object_or_404(
+        PatientProfile,
+        user=request.user,
+    )
     pregnancy = get_object_or_404(
         PregnancyProfile,
         pk=pregnancy_id,
@@ -96,12 +103,19 @@ def appointment_add(request, pregnancy_id):
     else:
         form = AppointmentForm()
 
+    availability_slots = (
+        DoctorAvailability.objects
+        .filter(is_active=True)
+        .select_related("doctor", "facility")
+        .order_by("weekday", "start_time")
+    )
+
     return render(
         request,
-        "shared/model_form.html",
+        "appointments/request.html",
         {
             "form": form,
-            "page_title": "Request ANC appointment",
+            "availability_slots": availability_slots,
         },
     )
 
@@ -115,12 +129,7 @@ def appointment_update_status(request, appointment_id):
     user = request.user
     new_status = request.POST.get("status")
 
-    if new_status not in {
-        "confirmed",
-        "completed",
-        "cancelled",
-        "missed",
-    }:
+    if new_status not in {"confirmed", "completed", "cancelled", "missed"}:
         messages.error(request, "Choose a valid appointment status.")
         return redirect("appointment_list")
 
@@ -174,4 +183,116 @@ def appointment_update_status(request, appointment_id):
     )
 
     messages.success(request, "Appointment status updated.")
+    return redirect("appointment_list")
+
+
+@login_required
+def appointment_reschedule_request(request, appointment_id):
+    if request.user.role != "patient":
+        messages.error(
+            request,
+            "Only patients can request a new appointment time.",
+        )
+        return redirect("appointment_list")
+
+    appointment = get_object_or_404(
+        Appointment,
+        pk=appointment_id,
+        pregnancy__patient__user=request.user,
+        status="confirmed",
+    )
+
+    form = AppointmentRescheduleForm(
+        request.POST or None,
+        appointment=appointment,
+    )
+
+    if request.method == "POST" and form.is_valid():
+        appointment.reschedule_requested_for = form.cleaned_data[
+            "appointment_date"
+        ]
+        appointment.reschedule_status = "pending"
+        appointment.save(
+            update_fields=[
+                "reschedule_requested_for",
+                "reschedule_status",
+            ]
+        )
+
+        messages.success(request, "Rescheduling request submitted.")
+        return redirect("appointment_list")
+
+    return render(
+        request,
+        "shared/model_form.html",
+        {
+            "form": form,
+            "page_title": "Request a new appointment time",
+        },
+    )
+
+
+@login_required
+def appointment_reschedule_decision(request, appointment_id):
+    if request.method != "POST":
+        return redirect("appointment_list")
+
+    appointment = get_object_or_404(
+        Appointment,
+        pk=appointment_id,
+        reschedule_status="pending",
+    )
+    user = request.user
+
+    can_manage = (
+        user.is_staff
+        or user.role == "admin"
+        or (
+            user.role == "doctor"
+            and appointment.doctor_id == user.id
+        )
+    )
+
+    if not can_manage:
+        messages.error(request, "You cannot update this request.")
+        return redirect("appointment_list")
+
+    decision = request.POST.get("decision")
+
+    if decision == "approved":
+        if not slot_is_available(
+            appointment.doctor,
+            appointment.facility,
+            appointment.reschedule_requested_for,
+            exclude_id=appointment.id,
+        ):
+            messages.error(
+                request,
+                "That slot is no longer available. Ask the patient to choose another time.",
+            )
+            return redirect("appointment_list")
+
+        appointment.appointment_date = appointment.reschedule_requested_for
+        appointment.reschedule_status = "approved"
+        appointment.save(
+            update_fields=[
+                "appointment_date",
+                "reschedule_status",
+            ]
+        )
+    elif decision == "rejected":
+        appointment.reschedule_status = "rejected"
+        appointment.save(update_fields=["reschedule_status"])
+    else:
+        messages.error(request, "Choose approve or reject.")
+        return redirect("appointment_list")
+
+    Reminder.objects.create(
+        recipient=appointment.pregnancy.patient.user,
+        reminder_type="appointment",
+        message=f"Your rescheduling request was {decision}.",
+        scheduled_at=timezone.now(),
+    )
+
+    messages.success(request, "Rescheduling request updated.")
     return redirect("appointment_list")

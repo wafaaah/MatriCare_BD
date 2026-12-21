@@ -1,9 +1,9 @@
-<<<<<<< HEAD
-{% extends 'base.html' %}{% block content %}<div class="max-w-5xl mx-auto p-5 py-10"><h1 class="text-3xl font-bold mb-6">Health records</h1>{% for r in records %}<div class="soft-card p-5 mb-3"><b>{{ r.get_record_type_display }}</b><p>{{ r.recorded_at }} · {{ r.summary }}</p></div>{% empty %}<p>No health records are available for your account.</p>{% endfor %}</div>{% endblock %}
-=======
 {% extends 'base.html' %}{% block content %}
 <div class="max-w-5xl mx-auto p-5 py-10">
   <h1 class="text-3xl font-bold mb-6">Health records</h1>
+  <a href="{% url 'care_plan' %}"             class="sidebar-link">
+  Medication and vaccinations
+  </a>
   {% for r in records %}
   <div class="soft-card p-5 mb-3">
     <b>{{ r.get_record_type_display }}</b>
@@ -14,4 +14,3 @@
   {% endfor %}
 </div>
 {% endblock %}
->>>>>>> 3131f662f2ee1b4ca134303efc4a38e4a1096c32
