@@ -1,52 +1,3 @@
-<<<<<<< HEAD
-# Python
-__pycache__/
-*.py[cod]
-*.pyo
-
-# Virtual Environment
-venv/
-.venv/
-env/
-
-# Django
-db.sqlite3
-db.sqlite3-journal
-staticfiles/
-
-# Environment Variables and Secrets
-.env
-.env.*
-!.env.example
-
-# IDE
-.vscode/
-.idea/
-
-# Operating System
-.DS_Store
-Thumbs.db
-desktop.ini
-
-# Logs
-*.log
-
-# Testing
-.pytest_cache/
-.coverage
-htmlcov/
-
-# Temporary Files
-*.tmp
-*.bak
-*.swp
-
-# Jupyter
-.ipynb_checkpoints/
-
-# Local uploads (review before committing)
-media/
-=======
 .venv/
 __pycache__/
 *.py[cod]
@@ -54,4 +5,4 @@ db.sqlite3
 .env
 media/
 staticfiles/
->>>>>>> 3131f662f2ee1b4ca134303efc4a38e4a1096c32
+db_backup.sqlite3
