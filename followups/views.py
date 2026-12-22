@@ -1,31 +1,28 @@
 from django.contrib import messages
 from django.contrib.auth.decorators import login_required
-from django.shortcuts import render, redirect, get_object_or_404
-
-from .models import FollowUpTask
-
-from .models import FollowUpTask, Referral
-from .forms import ReferralForm
-
+from django.shortcuts import get_object_or_404, redirect, render
 from django.utils import timezone
+
+from .forms import ReferralForm
+from .models import FollowUpTask, Referral
+
 
 @login_required
 def followup_list(request):
-    if request.user.role == "patient":
-        tasks = FollowUpTask.objects.filter(patient__user=request.user)
-    elif request.user.role == "health_worker":
-        tasks = FollowUpTask.objects.filter(assigned_worker=request.user)
-    elif request.user.is_staff:
+    user = request.user
+
+    if user.role == "patient":
+        tasks = FollowUpTask.objects.filter(patient__user=user)
+    elif user.role == "health_worker":
+        tasks = FollowUpTask.objects.filter(assigned_worker=user)
+    elif user.is_staff or user.role == "admin":
         tasks = FollowUpTask.objects.all()
     else:
         tasks = FollowUpTask.objects.none()
 
     tasks = tasks.select_related("patient", "assigned_worker")
-    return render(request, "followups/list.html", {"tasks": tasks})
-   
-
-    tasks = tasks.select_related("patient", "assigned_worker")
     today = timezone.localdate()
+
     active_tasks = tasks.exclude(status__in=["completed", "cancelled"])
     overdue_count = active_tasks.filter(due_date__lt=today).count()
     task_filter = request.GET.get("filter", "all")
@@ -61,7 +58,7 @@ def followup_update_status(request, task_id):
     task = get_object_or_404(FollowUpTask, pk=task_id)
     user = request.user
 
-    can_update = user.is_staff or (
+    can_update = user.is_staff or user.role == "admin" or (
         user.role == "health_worker"
         and task.assigned_worker_id == user.id
     )
@@ -78,6 +75,7 @@ def followup_update_status(request, task_id):
 
     return redirect("followup_list")
 
+
 @login_required
 def referral_list(request):
     user = request.user
@@ -91,30 +89,33 @@ def referral_list(request):
     else:
         referrals = Referral.objects.none()
 
-    form = None
     can_create = (
         user.role in {"health_worker", "doctor", "admin"}
         or user.is_staff
     )
+    form = ReferralForm(request.POST or None) if can_create else None
 
-    if can_create:
-        form = ReferralForm(request.POST or None)
-
-        if request.method == "POST" and form.is_valid():
-            referral = form.save(commit=False)
-            referral.referred_by = user
-            referral.save()
-            messages.success(request, "Referral created.")
-            return redirect("referral_list")
+    if can_create and request.method == "POST" and form.is_valid():
+        referral = form.save(commit=False)
+        referral.referred_by = user
+        referral.save()
+        messages.success(request, "Referral created.")
+        return redirect("referral_list")
 
     referrals = referrals.select_related(
-        "patient", "patient__user", "facility", "referred_by"
+        "patient",
+        "patient__user",
+        "facility",
+        "referred_by",
     ).order_by("-created_at")
 
     return render(
         request,
         "followups/referrals.html",
-        {"referrals": referrals, "form": form},
+        {
+            "referrals": referrals,
+            "form": form,
+        },
     )
 
 
@@ -125,6 +126,7 @@ def referral_update_status(request, referral_id):
 
     referral = get_object_or_404(Referral, pk=referral_id)
     user = request.user
+
     can_update = (
         user.is_staff
         or user.role == "admin"
@@ -134,8 +136,13 @@ def referral_update_status(request, referral_id):
 
     if not can_update:
         messages.error(request, "You cannot update this referral.")
-    elif new_status not in {"accepted", "completed", "cancelled"}:
+    elif new_status not in {"pending", "accepted", "completed", "cancelled"}:
         messages.error(request, "Choose a valid referral status.")
+    elif referral.status in {"completed", "cancelled"}:
+        messages.error(
+            request,
+            "Completed or cancelled referrals cannot be changed.",
+        )
     else:
         referral.status = new_status
         referral.save(update_fields=["status"])

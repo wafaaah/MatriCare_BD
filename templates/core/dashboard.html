@@ -20,7 +20,7 @@
         Overview
       </a>
 
-      {% if user.role == "patient" or user.role == "doctor" or user.role == "admin" or user.is_staff or user.is_superuser %}
+      {% if user.role == "admin" or user.is_staff or user.is_superuser or user.role == "patient" or user.role == "doctor" %}
         <a href="{% url 'appointment_list' %}" class="dashboard-appointment-link">
           <span aria-hidden="true">▦</span>
           Appointments
@@ -33,22 +33,23 @@
           <a href="{% url 'facility_list' %}">Facilities</a>
           <a href="{% url 'education_list' %}">Education</a>
 
-          {% if user.role == "patient" %}
+          {% if user.role == "admin" or user.is_staff or user.is_superuser %}
+            <a href="{% url 'service_reports' %}">Service reports</a>
+            <a href="/admin/">Administration</a>
+
+          {% elif user.role == "patient" %}
             <a href="{% url 'pregnancy_list' %}">My pregnancies</a>
             <a href="{% url 'reminder_list' %}">Reminders</a>
             <a href="{% url 'emergency_card' %}">Emergency card</a>
             <a href="{% url 'referral_list' %}">My referrals</a>
+
           {% elif user.role == "doctor" %}
             <a href="{% url 'record_list' %}">Health records</a>
             <a href="{% url 'referral_list' %}">Referrals</a>
+
           {% elif user.role == "health_worker" %}
             <a href="{% url 'followup_list' %}">Follow-ups</a>
             <a href="{% url 'referral_list' %}">Referrals</a>
-          {% endif %}
-
-          {% if user.role == "admin" or user.is_staff or user.is_superuser %}
-            <a href="{% url 'service_reports' %}">Service reports</a>
-            <a href="/admin/">Administration</a>
           {% endif %}
         </div>
       </details>
@@ -81,18 +82,18 @@
             <small>{{ user.username }}</small>
           </div>
 
-          {% if user.role == "patient" %}
-            <a href="{% url 'patient_profile' %}">View and update profile</a>
-          {% elif user.role == "admin" or user.is_staff or user.is_superuser %}
+          {% if user.role == "admin" or user.is_staff or user.is_superuser %}
             <a href="/admin/accounts/user/{{ user.pk }}/change/">View account</a>
-          {% endif %}
 
-          {% if user.role == "patient" %}
+          {% elif user.role == "patient" %}
+            <a href="{% url 'patient_profile' %}">View and update profile</a>
             <a href="{% url 'appointment_list' %}">My appointments</a>
             <a href="{% url 'reminder_list' %}">My reminders</a>
+
           {% elif user.role == "doctor" %}
             <a href="{% url 'appointment_list' %}">My appointments</a>
             <a href="{% url 'record_list' %}">Health records</a>
+
           {% elif user.role == "health_worker" %}
             <a href="{% url 'followup_list' %}">My follow-ups</a>
           {% endif %}
@@ -107,374 +108,405 @@
   </header>
 
   <main class="dashboard-content">
-    <section class="dashboard-heading">
-      <div>
-        <span class="eyebrow">CARE AT A GLANCE</span>
-        <h1>Welcome, {{ user.first_name|default:user.username }}</h1>
-        <p>Your {{ user.get_role_display|lower }} workspace for today.</p>
-      </div>
+    {% if user.role == "admin" or user.is_staff or user.is_superuser %}
+      <section class="dashboard-heading">
+        <div>
+          <span class="eyebrow">MATRI CARE ADMINISTRATION</span>
+          <h1>Admin workspace</h1>
+          <p>Manage accounts and review maternal care services.</p>
+        </div>
 
-      <div class="heading-date">
-        <span>Today</span>
-        <strong>{{ today|date:"d M Y" }}</strong>
-      </div>
-    </section>
+        <div class="heading-date">
+          <span>Today</span>
+          <strong>{{ today|date:"d M Y" }}</strong>
+        </div>
+      </section>
 
-    {% if user.role == "patient" %}
       <section class="content-panel dashboard-today-card">
         <div class="panel-heading">
           <div>
-            <h2>Your next steps</h2>
-            <p>Upcoming care and reminders from your records.</p>
+            <h2>Administration tools</h2>
+            <p>Choose an area to manage or review.</p>
           </div>
         </div>
 
-        <div class="dashboard-next-items">
-          {% if active_pregnancy %}
-            <article class="next-item">
-              <span class="eyebrow">PREGNANCY</span>
-              <h3>Pregnancy #{{ active_pregnancy.pregnancy_number }}</h3>
-              <p>
-                Estimated due date:
-                {{ active_pregnancy.clinically_established_due_date|default:active_pregnancy.estimated_due_date|default:"Not recorded" }}
-              </p>
-              <a href="{% url 'pregnancy_list' %}" class="btn btn-outline btn-sm">
-                View pregnancy
-              </a>
-            </article>
-          {% else %}
-            <article class="next-item">
-              <h3>No active pregnancy record</h3>
-              <p>Add your pregnancy details to see them here.</p>
-              <a href="{% url 'pregnancy_list' %}" class="btn btn-outline btn-sm">
-                View pregnancies
-              </a>
-            </article>
-          {% endif %}
+        <div class="workspace-card-grid">
+          <a class="workspace-card"
+             href="{% url 'admin:accounts_user_changelist' %}">
+            <span class="workspace-card-icon" aria-hidden="true">♙</span>
+            <span>
+              <strong>User accounts</strong>
+              <small>Manage roles, account status, and user details.</small>
+            </span>
+            <span class="workspace-card-arrow" aria-hidden="true">→</span>
+          </a>
+
+          <a class="workspace-card"
+             href="{% url 'admin:admin_logentry_changelist' %}">
+            <span class="workspace-card-icon" aria-hidden="true">▤</span>
+            <span>
+              <strong>Admin activity log</strong>
+              <small>Review changes recorded in Django admin.</small>
+            </span>
+            <span class="workspace-card-arrow" aria-hidden="true">→</span>
+          </a>
+
+          <a class="workspace-card" href="{% url 'service_reports' %}">
+            <span class="workspace-card-icon" aria-hidden="true">▦</span>
+            <span>
+              <strong>Service reports</strong>
+              <small>Review maternal care service information.</small>
+            </span>
+            <span class="workspace-card-arrow" aria-hidden="true">→</span>
+          </a>
+
+          <a class="workspace-card" href="{% url 'appointment_list' %}">
+            <span class="workspace-card-icon" aria-hidden="true">♡</span>
+            <span>
+              <strong>Appointments</strong>
+              <small>Review appointment requests and statuses.</small>
+            </span>
+            <span class="workspace-card-arrow" aria-hidden="true">→</span>
+          </a>
+
+          <a class="workspace-card" href="{% url 'facility_list' %}">
+            <span class="workspace-card-icon" aria-hidden="true">▥</span>
+            <span>
+              <strong>Facilities</strong>
+              <small>Browse listed healthcare facilities.</small>
+            </span>
+            <span class="workspace-card-arrow" aria-hidden="true">→</span>
+          </a>
+
+          <a class="workspace-card" href="{% url 'education_list' %}">
+            <span class="workspace-card-icon" aria-hidden="true">▤</span>
+            <span>
+              <strong>Education</strong>
+              <small>Browse maternal health resources.</small>
+            </span>
+            <span class="workspace-card-arrow" aria-hidden="true">→</span>
+          </a>
+        </div>
+      </section>
+
+      <footer class="dashboard-footer">
+        MatriCare BD · Administration workspace
+      </footer>
+
+    {% else %}
+      <section class="dashboard-heading">
+        <div>
+          <span class="eyebrow">CARE AT A GLANCE</span>
+          <h1>Welcome, {{ user.first_name|default:user.username }}</h1>
+          <p>Your {{ user.get_role_display|lower }} workspace for today.</p>
+        </div>
+
+        <div class="heading-date">
+          <span>Today</span>
+          <strong>{{ today|date:"d M Y" }}</strong>
+        </div>
+      </section>
+
+      {% if user.role == "patient" %}
+        <section class="content-panel dashboard-today-card">
+          <div class="panel-heading">
+            <div>
+              <h2>Your next steps</h2>
+              <p>Upcoming care and reminders from your records.</p>
+            </div>
+          </div>
+
+          <div class="dashboard-next-items">
+            {% if active_pregnancy %}
+              <article class="next-item">
+                <span class="eyebrow">PREGNANCY</span>
+                <h3>Pregnancy #{{ active_pregnancy.pregnancy_number }}</h3>
+                <p>
+                  Estimated due date:
+                  {{ active_pregnancy.clinically_established_due_date|default:active_pregnancy.estimated_due_date|default:"Not recorded" }}
+                </p>
+                <a href="{% url 'pregnancy_list' %}" class="btn btn-outline btn-sm">
+                  View pregnancy
+                </a>
+              </article>
+            {% else %}
+              <article class="next-item">
+                <h3>No active pregnancy record</h3>
+                <p>Add your pregnancy details to see them here.</p>
+                <a href="{% url 'pregnancy_list' %}" class="btn btn-outline btn-sm">
+                  View pregnancies
+                </a>
+              </article>
+            {% endif %}
+
+            {% if next_appointment %}
+              <article class="next-item next-item-highlight">
+                <span class="eyebrow">NEXT APPOINTMENT</span>
+                <h3>{{ next_appointment.appointment_date|date:"D, d M Y · g:i A" }}</h3>
+                <p>{{ next_appointment.purpose }}</p>
+                <p>Status: {{ next_appointment.get_status_display }}</p>
+                <a href="{% url 'appointment_list' %}" class="btn btn-primary btn-sm">
+                  View appointment
+                </a>
+              </article>
+            {% else %}
+              <article class="next-item next-item-highlight">
+                <span class="eyebrow">APPOINTMENTS</span>
+                <h3>No upcoming appointment</h3>
+                <p>Request or review an appointment when you need care.</p>
+                {% if pregnancies %}
+                  <a href="{% url 'appointment_add' pregnancies.0.pk %}"
+                     class="btn btn-primary btn-sm">
+                    Request appointment
+                  </a>
+                {% else %}
+                  <a href="{% url 'pregnancy_add' %}" class="btn btn-primary btn-sm">
+                    Add pregnancy details
+                  </a>
+                {% endif %}
+              </article>
+            {% endif %}
+
+            {% if next_reminder %}
+              <article class="next-item">
+                <span class="eyebrow">NEXT REMINDER</span>
+                <h3>{{ next_reminder.message }}</h3>
+                <p>{{ next_reminder.scheduled_at|date:"D, d M Y · g:i A" }}</p>
+                <a href="{% url 'reminder_list' %}" class="btn btn-outline btn-sm">
+                  View reminders
+                </a>
+              </article>
+            {% else %}
+              <article class="next-item">
+                <span class="eyebrow">REMINDERS</span>
+                <h3>No upcoming reminders</h3>
+                <p>Your future reminders will appear here.</p>
+                <a href="{% url 'reminder_list' %}" class="btn btn-outline btn-sm">
+                  View reminders
+                </a>
+              </article>
+            {% endif %}
+          </div>
+        </section>
+
+      {% elif user.role == "doctor" %}
+        <section class="content-panel dashboard-today-card">
+          <div class="panel-heading">
+            <div>
+              <h2>Your next appointment</h2>
+              <p>Upcoming requested or confirmed appointments.</p>
+            </div>
+            <a href="{% url 'appointment_list' %}" class="btn btn-primary btn-sm">
+              All appointments
+            </a>
+          </div>
 
           {% if next_appointment %}
             <article class="next-item next-item-highlight">
-              <span class="eyebrow">NEXT APPOINTMENT</span>
+              <span class="eyebrow">UPCOMING</span>
               <h3>{{ next_appointment.appointment_date|date:"D, d M Y · g:i A" }}</h3>
               <p>{{ next_appointment.purpose }}</p>
               <p>Status: {{ next_appointment.get_status_display }}</p>
-              <a href="{% url 'appointment_list' %}" class="btn btn-primary btn-sm">
-                View appointment
-              </a>
             </article>
           {% else %}
-            <article class="next-item next-item-highlight">
-              <span class="eyebrow">APPOINTMENTS</span>
-              <h3>No upcoming appointment</h3>
-              <p>Request or review an appointment when you need care.</p>
-              {% if pregnancies %}
-                <a
-                  href="{% url 'appointment_add' pregnancies.0.pk %}"
-                  class="btn btn-primary btn-sm"
-                >
-                  Request appointment
-                </a>
-              {% else %}
-                <a href="{% url 'pregnancy_add' %}" class="btn btn-primary btn-sm">
-                  Add pregnancy details
-                </a>
-              {% endif %}
-            </article>
+            <p>No upcoming appointments are assigned to you.</p>
           {% endif %}
+        </section>
 
-          {% if next_reminder %}
-            <article class="next-item">
-              <span class="eyebrow">NEXT REMINDER</span>
-              <h3>{{ next_reminder.message }}</h3>
-              <p>{{ next_reminder.scheduled_at|date:"D, d M Y · g:i A" }}</p>
-              <a href="{% url 'reminder_list' %}" class="btn btn-outline btn-sm">
-                View reminders
-              </a>
-            </article>
-          {% else %}
-            <article class="next-item">
-              <span class="eyebrow">REMINDERS</span>
-              <h3>No upcoming reminders</h3>
-              <p>Your future reminders will appear here.</p>
-              <a href="{% url 'reminder_list' %}" class="btn btn-outline btn-sm">
-                View reminders
-              </a>
-            </article>
-          {% endif %}
-        </div>
-      </section>
-    {% elif user.role == "doctor" %}
-      <section class="content-panel dashboard-today-card">
-        <div class="panel-heading">
-          <div>
-            <h2>Your next appointment</h2>
-            <p>Upcoming requested or confirmed appointments.</p>
-          </div>
-          <a href="{% url 'appointment_list' %}" class="btn btn-primary btn-sm">
-            All appointments
-          </a>
-        </div>
-
-        {% if next_appointment %}
-          <article class="next-item next-item-highlight">
-            <span class="eyebrow">UPCOMING</span>
-            <h3>{{ next_appointment.appointment_date|date:"D, d M Y · g:i A" }}</h3>
-            <p>{{ next_appointment.purpose }}</p>
-            <p>Status: {{ next_appointment.get_status_display }}</p>
-          </article>
-        {% else %}
-          <p>No upcoming appointments are assigned to you.</p>
-        {% endif %}
-      </section>
-    {% elif user.role == "health_worker" %}
-      <section class="content-panel dashboard-today-card">
-        <div class="panel-heading">
-          <div>
-            <h2>Your next follow-up</h2>
-            <p>Open tasks assigned to you.</p>
-          </div>
-          <a href="{% url 'followup_list' %}" class="btn btn-primary btn-sm">
-            All follow-ups
-          </a>
-        </div>
-
-        {% if next_task %}
-          <article class="next-item next-item-highlight">
-            <span class="eyebrow">UPCOMING TASK</span>
-            <h3>{{ next_task.task_title }}</h3>
-            <p>Due: {{ next_task.due_date|date:"D, d M Y" }}</p>
-            <p>Status: {{ next_task.get_status_display }}</p>
-          </article>
-        {% else %}
-          <p>No pending follow-ups are assigned to you.</p>
-        {% endif %}
-      </section>
-    {% endif %}
-
-    <div class="data-notice">
-      <span class="notice-icon" aria-hidden="true">ⓘ</span>
-      <div>
-        <strong>Information from your account</strong>
-        <p>Dashboard activity use records available to your account.</p>
-      </div>
-    </div>
-
-    <!-- <section class="dashboard-section">
-      <div class="section-heading">
-        <h2>Overview</h2>
-        <span>Current totals</span>
-      </div>
-
-      <div class="statistics-grid">
-        {% for stat in stats %}
-          <article class="statistics-card">
-            <div class="stat-card-top">
-              <span>{{ stat.label }}</span>
-              <span class="stat-icon {{ stat.color }}" aria-hidden="true">
-                {% if stat.icon == "users" %}♙
-                {% elif stat.icon == "baby" %}♡
-                {% elif stat.icon == "stethoscope" %}⚕
-                {% elif stat.icon == "heart" %}♡
-                {% elif stat.icon == "building" %}▥
-                {% elif stat.icon == "calendar" %}▦
-                {% elif stat.icon == "file" %}▤
-                {% elif stat.icon == "arrow" %}↗
-                {% elif stat.icon == "clipboard" %}☷
-                {% elif stat.icon == "shield" %}♢
-                {% elif stat.icon == "bell" %}♧
-                {% elif stat.icon == "clock" %}◷
-                {% elif stat.icon == "check" %}✓
-                {% elif stat.icon == "alert" %}!
-                {% else %}♡
-                {% endif %}
-              </span>
+      {% elif user.role == "health_worker" %}
+        <section class="content-panel dashboard-today-card">
+          <div class="panel-heading">
+            <div>
+              <h2>Your next follow-up</h2>
+              <p>Open tasks assigned to you.</p>
             </div>
-            <strong class="stat-number">{{ stat.value }}</strong>
-          </article>
-        {% empty %}
-          <div class="empty-message">No overview information is available yet.</div>
-        {% endfor %}
-      </div>
-    </section> -->
+            <a href="{% url 'followup_list' %}" class="btn btn-primary btn-sm">
+              All follow-ups
+            </a>
+          </div>
 
-    <section class="workspace-panel">
-      <div class="workspace-panel-heading">
+          {% if next_task %}
+            <article class="next-item next-item-highlight">
+              <span class="eyebrow">UPCOMING TASK</span>
+              <h3>{{ next_task.task_title }}</h3>
+              <p>Due: {{ next_task.due_date|date:"D, d M Y" }}</p>
+              <p>Status: {{ next_task.get_status_display }}</p>
+            </article>
+          {% else %}
+            <p>No pending follow-ups are assigned to you.</p>
+          {% endif %}
+        </section>
+      {% endif %}
+
+      <div class="data-notice">
+        <span class="notice-icon" aria-hidden="true">ⓘ</span>
         <div>
-          <span class="eyebrow">YOUR WORKSPACE</span>
-          <h2>Useful tools</h2>
-          <p>Open the tools available for your account.</p>
+          <strong>Information from your account</strong>
+          <p>Dashboard activity uses records available to your account.</p>
         </div>
       </div>
 
-      <div class="workspace-card-grid">
-        {% if user.role == "patient" %}
-          <a class="workspace-card" href="{% url 'pregnancy_list' %}">
-            <span class="workspace-card-icon" aria-hidden="true">♡</span>
-            <span>
-              <strong>Pregnancy details</strong>
-              <small>View pregnancy records and due dates.</small>
-            </span>
-            <span class="workspace-card-arrow" aria-hidden="true">→</span>
-          </a>
-          <a class="workspace-card" href="{% url 'reminder_list' %}">
-            <span class="workspace-card-icon" aria-hidden="true">♧</span>
-            <span>
-              <strong>Reminders</strong>
-              <small>Check upcoming care reminders.</small>
-            </span>
-            <span class="workspace-card-arrow" aria-hidden="true">→</span>
-          </a>
-          <a class="workspace-card" href="{% url 'emergency_card' %}">
-            <span class="workspace-card-icon" aria-hidden="true">♡</span>
-            <span>
-              <strong>Emergency card</strong>
-              <small>Review your emergency information.</small>
-            </span>
-            <span class="workspace-card-arrow" aria-hidden="true">→</span>
-          </a>
-          <a class="workspace-card" href="{% url 'referral_list' %}">
-            <span class="workspace-card-icon" aria-hidden="true">➜</span>
-            <span>
-              <strong>My referrals</strong>
-              <small>Review referral information shared with you.</small>
-            </span>
-            <span class="workspace-card-arrow" aria-hidden="true">→</span>
-          </a>
-        {% elif user.role == "doctor" %}
-          <a class="workspace-card" href="{% url 'record_list' %}">
-            <span class="workspace-card-icon" aria-hidden="true">▤</span>
-            <span>
-              <strong>Health records</strong>
-              <small>Review records available to your account.</small>
-            </span>
-            <span class="workspace-card-arrow" aria-hidden="true">→</span>
-          </a>
-          <a class="workspace-card" href="{% url 'referral_list' %}">
-            <span class="workspace-card-icon" aria-hidden="true">➜</span>
-            <span>
-              <strong>Referrals</strong>
-              <small>Review referral activity.</small>
-            </span>
-            <span class="workspace-card-arrow" aria-hidden="true">→</span>
-          </a>
-        {% elif user.role == "health_worker" %}
-          <a class="workspace-card" href="{% url 'followup_list' %}">
-            <span class="workspace-card-icon" aria-hidden="true">☷</span>
-            <span>
-              <strong>Follow-ups</strong>
-              <small>Review and update assigned tasks.</small>
-            </span>
-            <span class="workspace-card-arrow" aria-hidden="true">→</span>
-          </a>
-          <a class="workspace-card" href="{% url 'referral_list' %}">
-            <span class="workspace-card-icon" aria-hidden="true">➜</span>
-            <span>
-              <strong>Referrals</strong>
-              <small>Review referral activity.</small>
-            </span>
-            <span class="workspace-card-arrow" aria-hidden="true">→</span>
-          </a>
-        {% elif user.role == "admin" or user.is_staff or user.is_superuser %}
-          <a class="workspace-card" href="{% url 'service_reports' %}">
-            <span class="workspace-card-icon" aria-hidden="true">▤</span>
-            <span>
-              <strong>Service reports</strong>
-              <small>Review service activity and totals.</small>
-            </span>
-            <span class="workspace-card-arrow" aria-hidden="true">→</span>
-          </a>
-          <a class="workspace-card" href="/admin/">
-            <span class="workspace-card-icon" aria-hidden="true">⚙</span>
-            <span>
-              <strong>Administration</strong>
-              <small>Manage project records and accounts.</small>
-            </span>
-            <span class="workspace-card-arrow" aria-hidden="true">→</span>
-          </a>
-        {% endif %}
-
-        <a class="workspace-card" href="{% url 'facility_list' %}">
-          <span class="workspace-card-icon" aria-hidden="true">▥</span>
-          <span>
-            <strong>Facilities</strong>
-            <small>Browse listed healthcare facilities.</small>
-          </span>
-          <span class="workspace-card-arrow" aria-hidden="true">→</span>
-        </a>
-        <a class="workspace-card" href="{% url 'education_list' %}">
-          <span class="workspace-card-icon" aria-hidden="true">▤</span>
-          <span>
-            <strong>Education</strong>
-            <small>Browse maternal health resources.</small>
-          </span>
-          <span class="workspace-card-arrow" aria-hidden="true">→</span>
-        </a>
-      </div>
-    </section>
-
-    <section class="content-panel activity-panel">
-      <div class="panel-heading activity-heading">
-        <div>
-          <h2>Recent activity</h2>
-          <p>Search or filter records available to your account.</p>
+      <section class="workspace-panel">
+        <div class="workspace-panel-heading">
+          <div>
+            <span class="eyebrow">YOUR WORKSPACE</span>
+            <h2>Useful tools</h2>
+            <p>Open the tools available for your account.</p>
+          </div>
         </div>
 
-        <label class="sr-only" for="activityFilter">Filter activity type</label>
-        <select id="activityFilter" class="activity-filter">
-          <option value="all">All activity</option>
-          <option value="appointment">Appointments</option>
-          <option value="task">Follow-ups</option>
-          <option value="reminder">Reminders</option>
-        </select>
-      </div>
+        <div class="workspace-card-grid">
+          {% if user.role == "patient" %}
+            <a class="workspace-card" href="{% url 'pregnancy_list' %}">
+              <span class="workspace-card-icon" aria-hidden="true">♡</span>
+              <span>
+                <strong>Pregnancy details</strong>
+                <small>View pregnancy records and due dates.</small>
+              </span>
+              <span class="workspace-card-arrow" aria-hidden="true">→</span>
+            </a>
+            <a class="workspace-card" href="{% url 'reminder_list' %}">
+              <span class="workspace-card-icon" aria-hidden="true">♧</span>
+              <span>
+                <strong>Reminders</strong>
+                <small>Check upcoming care reminders.</small>
+              </span>
+              <span class="workspace-card-arrow" aria-hidden="true">→</span>
+            </a>
+            <a class="workspace-card" href="{% url 'emergency_card' %}">
+              <span class="workspace-card-icon" aria-hidden="true">♡</span>
+              <span>
+                <strong>Emergency card</strong>
+                <small>Review your emergency information.</small>
+              </span>
+              <span class="workspace-card-arrow" aria-hidden="true">→</span>
+            </a>
+            <a class="workspace-card" href="{% url 'referral_list' %}">
+              <span class="workspace-card-icon" aria-hidden="true">➜</span>
+              <span>
+                <strong>My referrals</strong>
+                <small>Review referral information shared with you.</small>
+              </span>
+              <span class="workspace-card-arrow" aria-hidden="true">→</span>
+            </a>
 
-      <div class="activity-table-wrapper">
-        <table class="activity-table">
-          <thead>
-            <tr>
-              <th scope="col">Item</th>
-              <th scope="col">Details</th>
-              <th scope="col">Date</th>
-              <th scope="col">Status</th>
-            </tr>
-          </thead>
+          {% elif user.role == "doctor" %}
+            <a class="workspace-card" href="{% url 'record_list' %}">
+              <span class="workspace-card-icon" aria-hidden="true">▤</span>
+              <span>
+                <strong>Health records</strong>
+                <small>Review records available to your account.</small>
+              </span>
+              <span class="workspace-card-arrow" aria-hidden="true">→</span>
+            </a>
+            <a class="workspace-card" href="{% url 'referral_list' %}">
+              <span class="workspace-card-icon" aria-hidden="true">➜</span>
+              <span>
+                <strong>Referrals</strong>
+                <small>Review referral activity.</small>
+              </span>
+              <span class="workspace-card-arrow" aria-hidden="true">→</span>
+            </a>
 
-          <tbody id="activityTableBody">
-            {% for item in activities %}
-              <tr data-activity-row data-category="{{ item.category }}">
-                <td>{{ item.item }}</td>
-                <td>{{ item.details }}</td>
-                <td>
-                  {% if item.date %}
-                    {{ item.date|date:"d M Y" }}
-                  {% else %}
-                    —
-                  {% endif %}
-                </td>
-                <td>
-                  <span class="activity-status">{{ item.status }}</span>
-                </td>
-              </tr>
-            {% empty %}
+          {% elif user.role == "health_worker" %}
+            <a class="workspace-card" href="{% url 'followup_list' %}">
+              <span class="workspace-card-icon" aria-hidden="true">☷</span>
+              <span>
+                <strong>Follow-ups</strong>
+                <small>Review and update assigned tasks.</small>
+              </span>
+              <span class="workspace-card-arrow" aria-hidden="true">→</span>
+            </a>
+            <a class="workspace-card" href="{% url 'referral_list' %}">
+              <span class="workspace-card-icon" aria-hidden="true">➜</span>
+              <span>
+                <strong>Referrals</strong>
+                <small>Review referral activity.</small>
+              </span>
+              <span class="workspace-card-arrow" aria-hidden="true">→</span>
+            </a>
+          {% endif %}
+
+          <a class="workspace-card" href="{% url 'facility_list' %}">
+            <span class="workspace-card-icon" aria-hidden="true">▥</span>
+            <span>
+              <strong>Facilities</strong>
+              <small>Browse listed healthcare facilities.</small>
+            </span>
+            <span class="workspace-card-arrow" aria-hidden="true">→</span>
+          </a>
+          <a class="workspace-card" href="{% url 'education_list' %}">
+            <span class="workspace-card-icon" aria-hidden="true">▤</span>
+            <span>
+              <strong>Education</strong>
+              <small>Browse maternal health resources.</small>
+            </span>
+            <span class="workspace-card-arrow" aria-hidden="true">→</span>
+          </a>
+        </div>
+      </section>
+
+      <section class="content-panel activity-panel">
+        <div class="panel-heading activity-heading">
+          <div>
+            <h2>Recent activity</h2>
+            <p>Search or filter records available to your account.</p>
+          </div>
+
+          <label class="sr-only" for="activityFilter">Filter activity type</label>
+          <select id="activityFilter" class="activity-filter">
+            <option value="all">All activity</option>
+            <option value="appointment">Appointments</option>
+            <option value="task">Follow-ups</option>
+            <option value="reminder">Reminders</option>
+          </select>
+        </div>
+
+        <div class="activity-table-wrapper">
+          <table class="activity-table">
+            <thead>
               <tr>
-                <td colspan="4" class="table-empty">
-                  <strong>No activity available</strong>
-                  <p>Records available to your account will appear here.</p>
-                </td>
+                <th scope="col">Item</th>
+                <th scope="col">Details</th>
+                <th scope="col">Date</th>
+                <th scope="col">Status</th>
               </tr>
-            {% endfor %}
-          </tbody>
-        </table>
+            </thead>
+            <tbody id="activityTableBody">
+              {% for item in activities %}
+                <tr data-activity-row data-category="{{ item.category }}">
+                  <td>{{ item.item }}</td>
+                  <td>{{ item.details }}</td>
+                  <td>
+                    {% if item.date %}
+                      {{ item.date|date:"d M Y" }}
+                    {% else %}
+                      —
+                    {% endif %}
+                  </td>
+                  <td><span class="activity-status">{{ item.status }}</span></td>
+                </tr>
+              {% empty %}
+                <tr>
+                  <td colspan="4" class="table-empty">
+                    <strong>No activity available</strong>
+                    <p>Records available to your account will appear here.</p>
+                  </td>
+                </tr>
+              {% endfor %}
+            </tbody>
+          </table>
 
-        <p id="activityNoResults" class="table-empty" hidden>
-          No matching activity found. Try another search or filter.
-        </p>
-      </div>
-    </section>
+          <p id="activityNoResults" class="table-empty" hidden>
+            No matching activity found. Try another search or filter.
+          </p>
+        </div>
+      </section>
 
-    <footer class="dashboard-footer">
-      MatriCare BD · Maternal healthcare coordination and awareness
-    </footer>
+      <footer class="dashboard-footer">
+        MatriCare BD · Maternal healthcare coordination and awareness
+      </footer>
+    {% endif %}
   </main>
 </div>
 {% endblock %}

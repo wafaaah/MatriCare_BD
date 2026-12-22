@@ -1,16 +1,19 @@
 from django import forms
 from django.utils import timezone
-from django.core.exceptions import ValidationError
+
 from accounts.models import User
 from facilities.models import Facility
+from pregnancies.models import PregnancyProfile
+
 from .availability import slot_is_available
 from .models import Appointment
-from .models import Appointment, DoctorAvailability
+
 
 class AppointmentForm(forms.ModelForm):
     class Meta:
         model = Appointment
         fields = (
+            "pregnancy",
             "facility",
             "doctor",
             "appointment_date",
@@ -24,9 +27,10 @@ class AppointmentForm(forms.ModelForm):
             "patient_note": forms.Textarea(attrs={"rows": 3}),
         }
 
-    def __init__(self, *args, **kwargs):
+    def __init__(self, *args, user=None, **kwargs):
         super().__init__(*args, **kwargs)
 
+        self.fields["pregnancy"].queryset = PregnancyProfile.objects.none()
         self.fields["facility"].queryset = Facility.objects.filter(
             is_active=True
         ).order_by("district", "name")
@@ -34,6 +38,13 @@ class AppointmentForm(forms.ModelForm):
             role="doctor",
             is_active=True,
         ).order_by("last_name", "first_name", "username")
+
+        # Restrict the pregnancy dropdown to this patient's ongoing pregnancies.
+        if user and user.is_authenticated:
+            self.fields["pregnancy"].queryset = PregnancyProfile.objects.filter(
+                patient__user=user,
+                status="ongoing",
+            ).order_by("pregnancy_number")
 
     def clean(self):
         cleaned_data = super().clean()
@@ -73,6 +84,11 @@ class AppointmentRescheduleForm(forms.Form):
                 "Choose a future appointment date and time."
             )
 
+        if not self.appointment.doctor or not self.appointment.facility:
+            raise forms.ValidationError(
+                "This appointment needs a doctor and facility before it can be rescheduled."
+            )
+
         if not slot_is_available(
             self.appointment.doctor,
             self.appointment.facility,
@@ -84,37 +100,3 @@ class AppointmentRescheduleForm(forms.Form):
             )
 
         return appointment_date
-
-class AppointmentForm(forms.ModelForm):
-    class Meta:
-        model = Appointment
-        fields = ["pregnancy", "doctor", "facility", "appointment_date", "purpose"]
-
-    def clean(self):
-        cleaned_data = super().clean()
-        doctor = cleaned_data.get("doctor")
-        facility = cleaned_data.get("facility")
-        appointment_date = cleaned_data.get("appointment_date")
-
-        if not doctor or not facility or not appointment_date:
-            return cleaned_data
-
-        if appointment_date <= timezone.now():
-            raise ValidationError("Choose a future appointment date and time.")
-
-        weekday = appointment_date.weekday()
-        appointment_time = appointment_date.time()
-
-        available = DoctorAvailability.objects.filter(
-            doctor=doctor,
-            facility=facility,
-            day_of_week=weekday,
-            start_time__lte=appointment_time,
-            end_time__gt=appointment_time,
-            is_active=True,
-        ).exists()
-
-        if not available:
-            raise ValidationError("The doctor is not available at that time.")
-
-        return cleaned_data

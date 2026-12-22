@@ -1,8 +1,15 @@
+
 {% extends 'base.html' %}{% block content %}
+{% load i18n %}
 <div class="max-w-5xl mx-auto p-5 py-10">
   <h1 class="text-3xl font-bold mb-6">Follow-up tasks</h1>
   <div class="soft-card p-4 mb-5 flex flex-wrap items-center gap-3">
-    <span class="font-semibold">Overdue: {{ overdue_count }}</span>
+    <span class="font-semibold">
+      Overdue:
+      <span class="badge badge-error">
+        {{ overdue_count|default_if_none:"0" }}
+      </span>
+    </span>
     <a class="btn btn-sm {% if task_filter == 'all' %}btn-primary{% else %}btn-outline{% endif %}" href="{% url 'followup_list' %}">All tasks</a>
     <a class="btn btn-sm {% if task_filter == 'overdue' %}btn-primary{% else %}btn-outline{% endif %}" href="?filter=overdue">Overdue</a>
     <a class="btn btn-sm {% if task_filter == 'upcoming' %}btn-primary{% else %}btn-outline{% endif %}" href="?filter=upcoming">Upcoming</a>

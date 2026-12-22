@@ -1,0 +1,145 @@
+{% extends "admin/base_site.html" %}
+{% load i18n %}
+
+{% block title %}MatriCare administration{% endblock %}
+
+{% block content %}
+<style>
+  .mc-admin {
+    max-width: 1200px;
+    margin: 0 auto;
+    color: #493a55;
+  }
+
+  .mc-admin-hero {
+    padding: 28px;
+    margin-bottom: 22px;
+    border: 1px solid #eadff0;
+    border-radius: 18px;
+    background: linear-gradient(135deg, #fff, #f8f1fa);
+  }
+
+  .mc-admin-hero h1 {
+    margin: 0 0 8px;
+    color: #493a55;
+    font-size: 28px;
+  }
+
+  .mc-admin-hero p {
+    margin: 0;
+    color: #75677d;
+  }
+
+  .mc-admin-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+    gap: 16px;
+    margin-bottom: 28px;
+  }
+
+  .mc-admin-card {
+    padding: 22px;
+    border: 1px solid #eadff0;
+    border-radius: 16px;
+    background: #fff;
+    box-shadow: 0 8px 24px rgba(73, 58, 85, 0.06);
+  }
+
+  .mc-admin-card h2 {
+    margin: 0 0 8px;
+    color: #493a55;
+    font-size: 18px;
+  }
+
+  .mc-admin-card p {
+    min-height: 42px;
+    color: #75677d;
+  }
+
+  .mc-admin-link {
+    display: inline-block;
+    margin: 5px 8px 0 0;
+    padding: 9px 13px;
+    border: 1px solid #a78bca;
+    border-radius: 9px;
+    color: #493a55 !important;
+    font-weight: 600;
+    text-decoration: none !important;
+  }
+
+  .mc-admin-link-primary {
+    border-color: #8f6bb5;
+    background: #8f6bb5;
+    color: #fff !important;
+  }
+
+  .mc-admin-link:hover {
+    filter: brightness(0.96);
+  }
+
+  .mc-admin-section {
+    padding: 22px;
+    border: 1px solid #eadff0;
+    border-radius: 16px;
+    background: #fff;
+  }
+
+  .mc-admin-section h2 {
+    margin-top: 0;
+    color: #493a55;
+  }
+
+  @media (max-width: 600px) {
+    .mc-admin-hero {
+      padding: 20px;
+    }
+
+    .mc-admin-hero h1 {
+      font-size: 23px;
+    }
+
+    .mc-admin-card,
+    .mc-admin-section {
+      padding: 17px;
+    }
+  }
+</style>
+
+<div class="mc-admin">
+  <section class="mc-admin-hero">
+    <h1>MatriCare administration</h1>
+    <p>Manage accounts and review changes made through Django admin.</p>
+  </section>
+
+  <section class="mc-admin-grid">
+    <article class="mc-admin-card">
+      <h2>User accounts</h2>
+      <p>Find accounts, check roles and login dates, or update account status.</p>
+      <a class="mc-admin-link mc-admin-link-primary"
+         href="{% url 'admin:accounts_user_changelist' %}">
+        View users
+      </a>
+      <a class="mc-admin-link"
+         href="{% url 'admin:accounts_user_add' %}">
+        Add user
+      </a>
+    </article>
+
+    <article class="mc-admin-card">
+      <h2>Admin activity</h2>
+      <p>Review changes recorded when administrators edit data in Django admin.</p>
+      <a class="mc-admin-link mc-admin-link-primary"
+         href="{% url 'admin:admin_logentry_changelist' %}">
+        View activity log
+      </a>
+    </article>
+  </section>
+
+  {% if app_list %}
+    <section class="mc-admin-section">
+      <h2>All management sections</h2>
+      {% include "admin/app_list.html" with app_list=app_list show_changelinks=True %}
+    </section>
+  {% endif %}
+</div>
+{% endblock %}

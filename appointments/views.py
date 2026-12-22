@@ -63,10 +63,7 @@ def appointment_list(request):
 @login_required
 def appointment_add(request, pregnancy_id):
     if request.user.role != "patient":
-        messages.error(
-            request,
-            "Only patients can request appointments.",
-        )
+        messages.error(request, "Only patients can request appointments.")
         return redirect("dashboard")
 
     patient = get_object_or_404(
@@ -80,12 +77,14 @@ def appointment_add(request, pregnancy_id):
     )
 
     if request.method == "POST":
-        form = AppointmentForm(request.POST)
+        form = AppointmentForm(
+            request.POST,
+            user=request.user,
+            initial={"pregnancy": pregnancy},
+        )
 
         if form.is_valid():
-            appointment = form.save(commit=False)
-            appointment.pregnancy = pregnancy
-            appointment.save()
+            appointment = form.save()
 
             Reminder.objects.create(
                 recipient=request.user,
@@ -101,7 +100,10 @@ def appointment_add(request, pregnancy_id):
             messages.success(request, "Appointment request submitted.")
             return redirect("appointment_list")
     else:
-        form = AppointmentForm()
+        form = AppointmentForm(
+            user=request.user,
+            initial={"pregnancy": pregnancy},
+        )
 
     availability_slots = (
         DoctorAvailability.objects
@@ -118,7 +120,6 @@ def appointment_add(request, pregnancy_id):
             "availability_slots": availability_slots,
         },
     )
-
 
 @login_required
 def appointment_update_status(request, appointment_id):
