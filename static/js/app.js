@@ -17,6 +17,13 @@ document.addEventListener("DOMContentLoaded", function () {
             sidebar.classList.remove("open");
             overlay.classList.remove("show");
         });
+
+        sidebar.querySelectorAll("a").forEach(function (link) {
+        link.addEventListener("click", function () {
+        sidebar.classList.remove("open");
+        overlay.classList.remove("show");
+    });
+});
     }
 
         // SEARCH AND FILTER RECENT ACTIVITY
