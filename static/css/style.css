@@ -2024,7 +2024,7 @@ form p textarea {
 
 }
 
-@media (max-width: 800px) {
+@media (max-width: 900px) {
 
     .dashboard-sidebar {
 
@@ -2035,7 +2035,7 @@ form p textarea {
         top: 0;
 
         height: 100vh;
-
+        z-index: 50;
         transition: left 0.25s ease;
 
     }
