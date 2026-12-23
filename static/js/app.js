@@ -1,50 +1,49 @@
 document.addEventListener("DOMContentLoaded", function () {
-
     // MOBILE SIDEBAR
-
     const menuButton = document.getElementById("mobileMenuButton");
     const sidebar = document.getElementById("dashboardSidebar");
     const overlay = document.getElementById("sidebarOverlay");
 
     if (menuButton && sidebar && overlay) {
-    function closeSidebar() {
-        sidebar.classList.remove("open");
-        overlay.classList.remove("show");
-        menuButton.setAttribute("aria-expanded", "false");
+        function closeSidebar() {
+            sidebar.classList.remove("open");
+            overlay.classList.remove("show");
+            document.body.classList.remove("sidebar-open");
+            menuButton.setAttribute("aria-expanded", "false");
+        }
+
+        function toggleSidebar() {
+            const isOpen = !sidebar.classList.contains("open");
+
+            sidebar.classList.toggle("open", isOpen);
+            overlay.classList.toggle("show", isOpen);
+            document.body.classList.toggle("sidebar-open", isOpen);
+            menuButton.setAttribute("aria-expanded", String(isOpen));
+        }
+
+        closeSidebar();
+
+        menuButton.addEventListener("click", toggleSidebar);
+        overlay.addEventListener("click", closeSidebar);
+
+        sidebar.querySelectorAll("a").forEach(function (link) {
+            link.addEventListener("click", closeSidebar);
+        });
+
+        document.addEventListener("keydown", function (event) {
+            if (event.key === "Escape") {
+                closeSidebar();
+            }
+        });
+
+        window.addEventListener("resize", function () {
+            if (window.innerWidth > 900) {
+                closeSidebar();
+            }
+        });
     }
 
-    function toggleSidebar() {
-        const isOpen = sidebar.classList.toggle("open");
-        overlay.classList.toggle("show", isOpen);
-        menuButton.setAttribute("aria-expanded", String(isOpen));
-    }
-
-    // Start closed whenever a page loads.
-    closeSidebar();
-
-    menuButton.addEventListener("click", toggleSidebar);
-    overlay.addEventListener("click", closeSidebar);
-
-    sidebar.querySelectorAll("a").forEach(function (link) {
-        link.addEventListener("click", closeSidebar);
-    });
-
-    document.addEventListener("keydown", function (event) {
-        if (event.key === "Escape") {
-            closeSidebar();
-        }
-    });
-
-    window.addEventListener("resize", function () {
-        if (window.innerWidth > 900) {
-            closeSidebar();
-        }
-    });
-}
-    
-
-        // SEARCH AND FILTER RECENT ACTIVITY
-
+    // SEARCH AND FILTER RECENT ACTIVITY
     const searchInput = document.getElementById("dashboardSearch");
     const clearSearchButton = document.getElementById("clearDashboardSearch");
     const activityRows = document.querySelectorAll("[data-activity-row]");
@@ -145,16 +144,13 @@ document.addEventListener("DOMContentLoaded", function () {
 
     filterActivity();
 
-    
     // CHART BAR WIDTH
-
     const chartRows = document.querySelectorAll(".chart-row");
     let largestValue = 0;
 
     chartRows.forEach(function (row) {
-        const value = Number(
-            row.querySelector("strong").textContent
-        );
+        const valueElement = row.querySelector("strong");
+        const value = valueElement ? Number(valueElement.textContent) : 0;
 
         if (value > largestValue) {
             largestValue = value;
@@ -162,28 +158,21 @@ document.addEventListener("DOMContentLoaded", function () {
     });
 
     chartRows.forEach(function (row) {
-
-        const value = Number(
-            row.querySelector("strong").textContent
-        );
-
+        const valueElement = row.querySelector("strong");
         const bar = row.querySelector(".chart-fill");
+        const value = valueElement ? Number(valueElement.textContent) : 0;
 
         if (bar && largestValue > 0) {
-            const percentage = (value / largestValue) * 100;
-            bar.style.width = percentage + "%";
+            bar.style.width = `${(value / largestValue) * 100}%`;
         }
     });
 
     // COMPACT VIEW
-
     const compactButton = document.getElementById("compactToggle");
     const dashboardWrapper = document.querySelector(".dashboard-wrapper");
 
     if (compactButton && dashboardWrapper) {
-
         compactButton.addEventListener("click", function () {
-
             const isCompact =
                 dashboardWrapper.classList.toggle("compact-view");
 
@@ -197,9 +186,4 @@ document.addEventListener("DOMContentLoaded", function () {
             );
         });
     }
-
-    // INITIAL FILTER
-
-    filterActivity();
-
 });

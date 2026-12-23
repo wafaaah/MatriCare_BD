@@ -223,15 +223,22 @@ def appointment_reschedule_request(request, appointment_id):
         messages.success(request, "Rescheduling request submitted.")
         return redirect("appointment_list")
 
+        pregnancies = PregnancyProfile.objects.none()
+
+    if user.role == "patient":
+        pregnancies = PregnancyProfile.objects.filter(
+            patient__user=user,
+            status="ongoing",
+        ).order_by("pregnancy_number")
+
     return render(
         request,
-        "shared/model_form.html",
+        "appointments/list.html",
         {
-            "form": form,
-            "page_title": "Request a new appointment time",
+            "appointments": appointments,
+            "pregnancies": pregnancies,
         },
     )
-
 
 @login_required
 def appointment_reschedule_decision(request, appointment_id):
