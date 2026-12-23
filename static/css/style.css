@@ -4610,3 +4610,719 @@ button {
     transition: none;
   }
 }
+
+
+
+/* =========================================================
+   MATRICARE BD — FINAL RESPONSIVE CSS
+   Add this block at the VERY BOTTOM of style.css
+   ========================================================= */
+
+/* ---------- GLOBAL RESPONSIVENESS ---------- */
+
+*,
+*::before,
+*::after {
+    box-sizing: border-box;
+}
+
+html {
+    width: 100%;
+    max-width: 100%;
+    overflow-x: clip;
+    scroll-behavior: smooth;
+}
+
+body {
+    width: 100%;
+    min-width: 320px;
+    max-width: 100%;
+    margin: 0;
+    overflow-x: clip;
+}
+
+img,
+svg,
+video,
+iframe {
+    max-width: 100%;
+}
+
+img {
+    height: auto;
+}
+
+button,
+input,
+select,
+textarea {
+    max-width: 100%;
+    font: inherit;
+}
+
+input,
+select,
+textarea {
+    min-width: 0;
+}
+
+.container,
+.container-fluid,
+.app-shell,
+.app-shell-main,
+.app-shell-content,
+.dashboard-wrapper,
+.dashboard-main,
+.dashboard-content {
+    min-width: 0;
+    max-width: 100%;
+}
+
+/* Prevent long text from breaking mobile layouts */
+
+h1,
+h2,
+h3,
+p,
+a,
+small,
+strong,
+td,
+th,
+label {
+    overflow-wrap: anywhere;
+}
+
+/* ---------- HOMEPAGE HERO ---------- */
+
+.matri-hero {
+    width: 100%;
+    overflow: hidden;
+}
+
+.matri-hero-inner {
+    width: 100%;
+    max-width: 1200px;
+    grid-template-columns: minmax(0, 1.05fr) minmax(0, 0.95fr);
+}
+
+.hero-content,
+.hero-visual,
+.hero-image-frame {
+    min-width: 0;
+    max-width: 100%;
+}
+
+.hero-image {
+    display: block;
+    width: 100%;
+    max-width: 100%;
+    height: 100%;
+    object-fit: contain;
+}
+
+.hero-actions {
+    flex-wrap: wrap;
+}
+
+.hero-primary-btn,
+.hero-secondary-btn {
+    max-width: 100%;
+    white-space: normal;
+}
+
+/* ---------- INTRO AND FEATURES ---------- */
+
+.matri-intro-inner,
+.matri-bottom {
+    min-width: 0;
+}
+
+.features-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
+.feature-card {
+    min-width: 0;
+    overflow-wrap: anywhere;
+}
+
+/* ---------- FORMS ---------- */
+
+form {
+    width: 100%;
+    max-width: 100%;
+}
+
+form p {
+    min-width: 0;
+}
+
+form p input,
+form p select,
+form p textarea,
+input,
+select,
+textarea {
+    width: 100%;
+    min-height: 42px;
+    max-width: 100%;
+}
+
+textarea {
+    resize: vertical;
+}
+
+.form-control,
+.form-select {
+    width: 100%;
+    max-width: 100%;
+}
+
+.btn,
+button {
+    max-width: 100%;
+    white-space: normal;
+}
+
+/* ---------- TABLES ---------- */
+
+/* Tables can scroll horizontally without expanding the page */
+
+.activity-table-wrapper,
+.table-responsive {
+    width: 100%;
+    max-width: 100%;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+}
+
+.activity-table {
+    width: 100%;
+    min-width: 520px;
+    border-collapse: collapse;
+}
+
+table {
+    max-width: 100%;
+}
+
+/* ---------- DASHBOARD ---------- */
+
+.dashboard-wrapper,
+.dashboard-page-shell,
+.dashboard-page {
+    width: 100%;
+    min-width: 0;
+}
+
+.dashboard-content {
+    width: 100%;
+    min-width: 0;
+}
+
+.dashboard-heading {
+    min-width: 0;
+    flex-wrap: wrap;
+}
+
+.dashboard-next-items,
+.statistics-grid,
+.analytics-grid,
+.workspace-card-grid {
+    min-width: 0;
+}
+
+.statistics-card,
+.content-panel,
+.workspace-panel,
+.workspace-card {
+    min-width: 0;
+    max-width: 100%;
+}
+
+.dashboard-topbar {
+    width: 100%;
+    min-width: 0;
+}
+
+.dashboard-topnav,
+.dashboard-topbar-actions {
+    min-width: 0;
+    flex-wrap: wrap;
+}
+
+/* ---------- AUTHENTICATED APP SIDEBAR ---------- */
+
+/* Desktop sidebar */
+
+.app-sidebar,
+.dashboard-sidebar {
+    flex-shrink: 0;
+}
+
+.app-shell-main,
+.dashboard-main {
+    min-width: 0;
+}
+
+/* ---------- TABLET: 901px TO 1024px ---------- */
+
+@media (max-width: 1024px) {
+
+    .matri-hero-inner {
+        gap: 30px;
+        padding-left: 24px;
+        padding-right: 24px;
+    }
+
+    .hero-image-frame {
+        max-width: 100%;
+    }
+
+    .features-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .dashboard-content {
+        padding-left: 22px;
+        padding-right: 22px;
+    }
+
+    .dashboard-topbar {
+        gap: 10px;
+    }
+
+    .dashboard-topnav-link,
+    .dashboard-appointment-link,
+    .dashboard-more-menu > summary {
+        padding-left: 8px;
+        padding-right: 8px;
+    }
+}
+
+/* ---------- TABLET AND MOBILE: 900px ---------- */
+
+@media (max-width: 900px) {
+
+    /* Homepage */
+
+    .matri-hero-inner {
+        grid-template-columns: minmax(0, 1fr);
+        gap: 20px;
+        padding: 55px 24px;
+    }
+
+    .hero-content {
+        max-width: 100%;
+    }
+
+    .hero-visual {
+        width: 100%;
+        min-height: 380px;
+    }
+
+    .hero-image-frame {
+        width: 100%;
+        height: 390px;
+    }
+
+    .matri-intro-inner {
+        align-items: flex-start;
+        flex-direction: column;
+        gap: 15px;
+    }
+
+    /* Authenticated sidebars */
+
+    .app-sidebar,
+    .dashboard-sidebar {
+        position: fixed !important;
+        inset: 0 auto 0 0;
+        width: min(285px, 84vw);
+        height: 100vh;
+        height: 100dvh;
+        margin: 0;
+        overflow-x: hidden;
+        overflow-y: auto;
+        overscroll-behavior: contain;
+        transform: translateX(-105%);
+        z-index: 40;
+        transition: transform 240ms ease;
+    }
+
+    .app-sidebar.open,
+    .dashboard-sidebar.open {
+        transform: translateX(0);
+    }
+
+    .app-shell-main,
+    .dashboard-main {
+        width: 100% !important;
+        min-width: 0;
+        margin-left: 0 !important;
+    }
+
+    .app-shell-menu-button,
+    .mobile-menu-button {
+        display: inline-grid;
+        place-items: center;
+        flex: 0 0 auto;
+    }
+
+    .app-shell-topbar {
+        width: 100%;
+        min-height: 60px;
+        padding: 10px 14px;
+        gap: 10px;
+    }
+
+    .app-shell-content {
+        width: 100%;
+        padding: 18px 14px;
+    }
+
+    .sidebar-overlay {
+        display: none;
+    }
+
+    .sidebar-overlay.show {
+        display: block;
+        position: fixed;
+        inset: 0;
+        z-index: 35;
+        background: rgba(36, 25, 42, 0.4);
+    }
+
+    body.sidebar-open {
+        overflow: hidden;
+    }
+
+    /* Dashboard */
+
+    .dashboard-topbar {
+        flex-wrap: wrap;
+        gap: 8px;
+        padding: 10px 15px;
+    }
+
+    .dashboard-brand {
+        flex: 1;
+    }
+
+    .dashboard-topnav {
+        order: 3;
+        width: 100%;
+        justify-content: center;
+        padding-top: 8px;
+        border-top: 1px solid #f0eaf3;
+    }
+
+    .dashboard-topbar .topbar-search {
+        display: none;
+    }
+
+    .dashboard-profile-name {
+        display: none;
+    }
+
+    .dashboard-heading {
+        align-items: flex-start;
+        flex-direction: column;
+    }
+
+    .dashboard-next-items {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .statistics-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .analytics-grid {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    .activity-table {
+        min-width: 520px;
+    }
+}
+
+/* ---------- MOBILE: 650px ---------- */
+
+@media (max-width: 650px) {
+
+    .matri-hero-inner {
+        padding: 42px 20px;
+    }
+
+    .hero-content h1 {
+        font-size: clamp(32px, 8vw, 40px);
+        letter-spacing: -1px;
+    }
+
+    .hero-description {
+        font-size: 14px;
+        line-height: 1.8;
+    }
+
+    .hero-actions {
+        align-items: stretch;
+        flex-direction: column;
+        width: 100%;
+    }
+
+    .hero-primary-btn,
+    .hero-secondary-btn {
+        width: 100%;
+        justify-content: center;
+    }
+
+    .hero-visual {
+        min-height: 320px;
+    }
+
+    .hero-image-frame {
+        height: 330px;
+    }
+
+    .hero-image-glow {
+        width: 250px;
+        height: 250px;
+    }
+
+    .hero-floating-note {
+        bottom: 8px;
+        left: 5px;
+        max-width: calc(100% - 10px);
+        padding: 10px;
+    }
+
+    .features-grid {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    .matri-features {
+        padding: 55px 18px;
+    }
+
+    .feature-card {
+        min-height: auto;
+        padding: 22px;
+    }
+
+    .matri-bottom {
+        margin: 0 14px 40px;
+        padding: 27px 20px;
+        align-items: flex-start;
+        flex-direction: column;
+    }
+
+    .matri-bottom h2 {
+        font-size: 22px;
+    }
+
+    .matri-intro-inner {
+        padding: 28px 18px;
+    }
+
+    /* Dashboard cards */
+
+    .dashboard-content {
+        padding: 20px 14px 30px;
+    }
+
+    .dashboard-next-items,
+    .statistics-grid,
+    .workspace-card-grid {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    .dashboard-page .content-panel,
+    .workspace-panel {
+        padding: 15px;
+    }
+
+    .workspace-card {
+        grid-template-columns: 38px minmax(0, 1fr) 15px;
+        gap: 9px;
+        padding: 11px;
+    }
+
+    .dashboard-topnav {
+        justify-content: flex-start;
+        overflow-x: auto;
+        flex-wrap: nowrap;
+        padding-bottom: 5px;
+        -webkit-overflow-scrolling: touch;
+    }
+
+    .dashboard-topnav-link {
+        flex: 0 0 auto;
+        white-space: nowrap;
+    }
+
+    .dashboard-appointment-link {
+        flex: 0 0 auto;
+    }
+
+    .dashboard-more-menu {
+        flex: 0 0 auto;
+    }
+
+    .heading-date {
+        max-width: 100%;
+    }
+
+    /* App pages */
+
+    .app-shell-content {
+        padding: 15px 12px;
+    }
+
+    .app-shell-role {
+        font-size: 10px;
+    }
+
+    .app-shell-title {
+        font-size: 13px;
+    }
+
+    .workspace-panel {
+        padding: 15px;
+    }
+}
+
+/* ---------- SMALL MOBILE: 420px ---------- */
+
+@media (max-width: 420px) {
+
+    body {
+        font-size: 14px;
+    }
+
+    .matri-hero-inner {
+        padding: 35px 16px;
+    }
+
+    .hero-content h1 {
+        font-size: 32px;
+    }
+
+    .hero-label {
+        font-size: 10px;
+        padding: 8px 11px;
+    }
+
+    .hero-visual {
+        min-height: 280px;
+    }
+
+    .hero-image-frame {
+        height: 290px;
+    }
+
+    .hero-image-glow {
+        width: 210px;
+        height: 210px;
+    }
+
+    .hero-floating-note {
+        gap: 8px;
+        padding: 9px;
+    }
+
+    .floating-icon {
+        width: 32px;
+        height: 32px;
+    }
+
+    .matri-features {
+        padding: 45px 15px;
+    }
+
+    .features-heading h2 {
+        font-size: 27px;
+    }
+
+    .matri-bottom {
+        margin-left: 10px;
+        margin-right: 10px;
+        padding: 23px 17px;
+    }
+
+    .dashboard-content {
+        padding: 17px 10px 25px;
+    }
+
+    .dashboard-topbar {
+        padding: 9px 10px;
+    }
+
+    .dashboard-brand-mark {
+        width: 36px;
+        height: 36px;
+    }
+
+    .dashboard-page .content-panel,
+    .workspace-panel {
+        padding: 12px;
+    }
+
+    .app-shell-content {
+        padding: 12px 10px;
+    }
+
+    .activity-table {
+        min-width: 520px;
+    }
+}
+
+/* ---------- EXTRA SMALL MOBILE: 360px ---------- */
+
+@media (max-width: 360px) {
+
+    .hero-content h1 {
+        font-size: 29px;
+    }
+
+    .hero-primary-btn,
+    .hero-secondary-btn {
+        padding: 11px 14px;
+        font-size: 12px;
+    }
+
+    .hero-image-frame {
+        height: 260px;
+    }
+
+    .dashboard-brand small {
+        display: none;
+    }
+
+    .dashboard-profile-button {
+        padding: 3px;
+    }
+
+    .workspace-card {
+        grid-template-columns: 34px minmax(0, 1fr);
+    }
+
+    .workspace-card-arrow {
+        display: none;
+    }
+}
+
+/* ---------- ACCESSIBILITY ---------- */
+
+@media (prefers-reduced-motion: reduce) {
+
+    *,
+    *::before,
+    *::after {
+        scroll-behavior: auto !important;
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+    }
+}
