@@ -13,7 +13,7 @@
     type="text/css"
   >
   <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
-  <link rel="stylesheet" href="{% static 'css/style.css' %}">
+  <link rel="stylesheet" href="{% static 'css/style.css' %}?v=2">
   <link
     rel="icon"
     type="image/jpeg"
@@ -49,22 +49,13 @@
         </header>
   {% else %}
     {% if request.resolver_match.url_name != "dashboard" %}
-      <nav class="navbar bg-base-100 shadow-sm px-4 lg:px-10 site-navbar">
+      <nav class="navbar bg-base-100 shadow-sm px-4 lg:px-10 site-navbar{% if user.is_authenticated %} authenticated-site-navbar{% endif %}">
         <div class="navbar-start">
-          <a href="{% url 'home' %}" class="brand flex items-center gap-3">
-
           {% if user.is_authenticated %}
-              <button class="mobile-menu-button feature-menu-button"
-                      id="mobileMenuButton"
-                      type="button"
-                      aria-controls="dashboardSidebar"
-                      aria-expanded="false"
-                      aria-label="Open navigation">
-                  ☰
-              </button>
+            <button class="mobile-menu-button feature-menu-button" id="mobileMenuButton" type="button" aria-controls="dashboardSidebar" aria-expanded="false" aria-label="Open navigation">☰</button>
           {% endif %}
-
-            <img
+          <a href="{% url 'home' %}" class="brand flex items-center gap-3">
+<img
               src="{% static 'images/matricare-logo.jpg' %}"
               alt="MatriCare BD Logo"
               class="w-12 h-12 object-contain rounded-full"
@@ -127,7 +118,7 @@
     {% endif %}
   {% endif %}
 
-   {% if user.is_authenticated and request.resolver_match.url_name != 'dashboard' %}
+   {% if user.is_authenticated and request.resolver_match.url_name == 'home' %}
     {% include 'shared/sidebar.html' %}
     <div class="sidebar-overlay" id="sidebarOverlay"></div>
    {% endif %}
