@@ -26,9 +26,10 @@ document.addEventListener("DOMContentLoaded", function () {
         menuButton.addEventListener("click", toggleSidebar);
         overlay.addEventListener("click", closeSidebar);
 
-        sidebar.querySelectorAll("a").forEach(function (link) {
-            link.addEventListener("click", closeSidebar);
-        });
+        sidebar.addEventListener("click", function (event) {
+            const link = event.target.closest("a");
+            if (link && sidebar.contains(link)) closeSidebar();
+        }, true);
 
         document.addEventListener("keydown", function (event) {
             if (event.key === "Escape") {

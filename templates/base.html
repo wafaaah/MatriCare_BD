@@ -52,10 +52,20 @@
       <nav class="navbar bg-base-100 shadow-sm px-4 lg:px-10 site-navbar{% if user.is_authenticated %} authenticated-site-navbar{% endif %}">
         <div class="navbar-start">
           {% if user.is_authenticated %}
-            <button class="mobile-menu-button feature-menu-button" id="mobileMenuButton" type="button" aria-controls="dashboardSidebar" aria-expanded="false" aria-label="Open navigation">☰</button>
+            <button
+              class="mobile-menu-button feature-menu-button"
+              id="mobileMenuButton"
+              type="button"
+              aria-controls="dashboardSidebar"
+              aria-expanded="false"
+              aria-label="Open navigation"
+            >
+              ☰
+            </button>
           {% endif %}
+
           <a href="{% url 'home' %}" class="brand flex items-center gap-3">
-<img
+            <img
               src="{% static 'images/matricare-logo.jpg' %}"
               alt="MatriCare BD Logo"
               class="w-12 h-12 object-contain rounded-full"
@@ -118,10 +128,10 @@
     {% endif %}
   {% endif %}
 
-   {% if user.is_authenticated and request.resolver_match.url_name == 'home' %}
+  {% if user.is_authenticated and request.resolver_match.url_name == 'home' %}
     {% include 'shared/sidebar.html' %}
     <div class="sidebar-overlay" id="sidebarOverlay"></div>
-   {% endif %}
+  {% endif %}
 
   {% if messages %}
     <div class="max-w-6xl mx-auto px-4 pt-4">
@@ -136,9 +146,9 @@
   </main>
 
   {% if user.is_authenticated and request.resolver_match.url_name != "dashboard" and request.resolver_match.url_name != "home" %}
-        <footer class="app-shell-footer">
-          © 2026 MatriCare BD · Maternal healthcare coordination and awareness
-        </footer>
+    <footer class="app-shell-footer">
+      © 2026 MatriCare BD · Maternal healthcare coordination and awareness
+    </footer>
       </div>
       <div class="sidebar-overlay" id="sidebarOverlay"></div>
     </div>
