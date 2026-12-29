@@ -1,5 +1,5 @@
 {% load i18n %}
-<aside class="dashboard-sidebar{% if request.resolver_match.url_name != 'dashboard' %} feature-drawer{% endif %}" id="dashboardSidebar">
+<aside class="dashboard-sidebar{% if request.resolver_match.url_name == 'home' %} feature-drawer{% endif %}{% if request.resolver_match.url_name != 'dashboard' and request.resolver_match.url_name != 'home' %} app-sidebar{% endif %}" id="dashboardSidebar">
 
     <a href="{% url 'home' %}" class="sidebar-brand">
         <span class="brand-symbol">♡</span>
@@ -15,14 +15,22 @@
     <form action="{% url 'set_language' %}" method="post" class="px-4 py-3">
         {% csrf_token %}
         <input type="hidden" name="next" value="{{ request.get_full_path }}">
-        <select name="language" class="select select-bordered select-sm w-full" onchange="this.form.submit()" aria-label="Select language">
+        <select
+            name="language"
+            class="select select-bordered select-sm w-full"
+            onchange="this.form.submit()"
+            aria-label="Select language"
+        >
             <option value="en" {% if request.LANGUAGE_CODE == 'en' %}selected{% endif %}>English</option>
             <option value="bn" {% if request.LANGUAGE_CODE == 'bn' %}selected{% endif %}>বাংলা</option>
         </select>
     </form>
 
     <nav class="sidebar-navigation">
-        <a href="{% url 'dashboard' %}" class="sidebar-link active">
+        <a
+            href="{% url 'dashboard' %}"
+            class="sidebar-link{% if request.resolver_match.url_name == 'dashboard' %} active{% endif %}"
+        >
             <span>▦</span> {% trans "Overview" %}
         </a>
 
