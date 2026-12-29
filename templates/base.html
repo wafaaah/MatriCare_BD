@@ -52,6 +52,18 @@
       <nav class="navbar bg-base-100 shadow-sm px-4 lg:px-10 site-navbar">
         <div class="navbar-start">
           <a href="{% url 'home' %}" class="brand flex items-center gap-3">
+
+          {% if user.is_authenticated %}
+              <button class="mobile-menu-button feature-menu-button"
+                      id="mobileMenuButton"
+                      type="button"
+                      aria-controls="dashboardSidebar"
+                      aria-expanded="false"
+                      aria-label="Open navigation">
+                  ☰
+              </button>
+          {% endif %}
+
             <img
               src="{% static 'images/matricare-logo.jpg' %}"
               alt="MatriCare BD Logo"
@@ -114,6 +126,11 @@
       </nav>
     {% endif %}
   {% endif %}
+
+   {% if user.is_authenticated and request.resolver_match.url_name != 'dashboard' %}
+    {% include 'shared/sidebar.html' %}
+    <div class="sidebar-overlay" id="sidebarOverlay"></div>
+   {% endif %}
 
   {% if messages %}
     <div class="max-w-6xl mx-auto px-4 pt-4">
