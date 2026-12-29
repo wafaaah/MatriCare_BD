@@ -3378,7 +3378,6 @@ button {
     border-right: 1px solid #e9dfee;
     background: #fff;
     box-shadow: 5px 0 22px rgba(73, 58, 85, 0.04);
-    animation: sidebar-enter 260ms ease-out both;
 }
 
 .app-sidebar-brand {
@@ -3615,16 +3614,7 @@ button {
     font-size: 18px;
 }
 
-@keyframes sidebar-enter {
-    from {
-        opacity: 0;
-        transform: translateX(-12px);
-    }
-    to {
-        opacity: 1;
-        transform: translateX(0);
-    }
-}
+
 
 @media (max-width: 760px) {
     .app-shell-topbar {
